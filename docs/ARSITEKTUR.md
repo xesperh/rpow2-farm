@@ -161,36 +161,17 @@ grep -o 'sha_ni' /proc/cpuinfo | head -1
 
 Layout:
 
-```
-                    ┌── mpsc channel ────┐
-account A loop ─────▶│  jobs queue       │
-account B loop ─────▶│  (FIFO, depth=N)  │
-account C loop ─────▶│                    │
-...                  └────────┬──────────┘
-                              │
-                              ▼
-                    ┌── dispatcher (1 task) ──┐
-                    │  pull job, kasih ke    │
-                    │  spawn_blocking thread │
-                    └────────┬─────────────┘
-                             │
-                             ▼
-                    ┌── spawn_blocking task ──┐
-                    │  std::thread::scope    │
-                    │  fork N OS thread:     │
-                    │    thread 0: nonce 0,4,8...
-                    │    thread 1: nonce 1,5,9...
-                    │    thread 2: nonce 2,6,10...
-                    │    thread 3: nonce 3,7,11...
-                    │  saling cancel via    │
-                    │  Arc<AtomicBool>      │
-                    └────────┬─────────────┘
-                             │
-                             ▼ oneshot reply
-                  account loop receive (nonce, elapsed_ms)
-                             │
-                             ▼
-                  POST /mint ke rpow2
+```mermaid
+flowchart TD
+    A1["account A loop"] --> Q
+    A2["account B loop"] --> Q
+    A3["account C loop"] --> Q
+    A4["..."] --> Q
+    Q["mpsc channel<br/>jobs queue (FIFO, depth=N)"]
+    Q --> D["dispatcher (1 task)<br/>pull job → spawn_blocking thread"]
+    D --> S["spawn_blocking task<br/>std::thread::scope, fork N OS threads<br/>thread i: nonce i, i+N, i+2N, ...<br/>saling cancel via Arc&lt;AtomicBool&gt;"]
+    S -- "oneshot reply<br/>(nonce, elapsed_ms)" --> R["account loop receive"]
+    R --> M["POST /mint ke rpow2"]
 ```
 
 Kenapa 1 job pakai semua N OS thread (bukan 1 thread per job)?
@@ -224,40 +205,16 @@ Saat 1 thread temu solution, set cancel → thread lain bail out batch berikutny
 
 ## Auth flow (magic link end-to-end)
 
-```
-        register_new_account()
-              │
-              ▼
-        allocate_email()  ─▶ EmailProvider (catchall/tempmail/gmail_alias)
-              │           generate alamat unik, kalau tempmail bikin mailbox
-              ▼
-        Rpow2Client::new(api_base, user_agent, no_cookie)
-              │
-              ▼
-        POST /auth/request {email}
-              │
-              ▼
-        wait_for_verify_link(handle, timeout=120s)
-              │     loop {
-              │       sleep poll_interval_ms;
-              │       check inbox (IMAP/REST);
-              │       kalau ada email To: <email> dengan URL pattern
-              │         https://api.rpow2.com/auth/verify?token=...
-              │         break
-              │     }
-              ▼
-        verify_link(url)
-              │     // pakai one-off client dengan redirect=NONE
-              │     // GET url → server kirim 302 + Set-Cookie
-              │     // ekstrak rpow_session=...
-              ▼
-        client.set_session_cookie(cookie)
-              │
-              ▼
-        client.me()  ▶  capture canonical email + balance awal
-              │
-              ▼
-        return AccountRecord { status: Active, cookie, ... }
+```mermaid
+flowchart TD
+    Start([register_new_account]) --> Email["allocate_email()<br/>EmailProvider: catchall / tempmail / gmail_alias<br/>generate alamat unik, kalau tempmail bikin mailbox"]
+    Email --> Client["Rpow2Client::new(api_base, user_agent, no_cookie)"]
+    Client --> Req["POST /auth/request {email}"]
+    Req --> Wait["wait_for_verify_link(handle, timeout=120s)<br/>loop: sleep poll_interval_ms<br/>check inbox (IMAP/REST)<br/>look for URL: api.rpow2.com/auth/verify?token=..."]
+    Wait -->|email arrived| Verify["verify_link(url)<br/>one-off client, redirect=NONE<br/>GET url → server kirim 302 + Set-Cookie<br/>ekstrak rpow_session=..."]
+    Verify --> Cookie["client.set_session_cookie(cookie)"]
+    Cookie --> Me["client.me()<br/>capture canonical email + balance awal"]
+    Me --> End([return AccountRecord status=Active])
 ```
 
 Kenapa `verify_link` pakai client one-off dengan redirect=none?
@@ -284,31 +241,15 @@ Asumsi: rpow2 itu passwordless — magic link selalu attach ke email yang sama. 
 
 ## State machine per akun
 
-```
-                  +-----------+
-                  |  Pending  |    ← baru add ke state.json
-                  +-----------+
-                       │ register sukses
-                       ▼
-                  +-----------+
-   refresh OK    |  Active   |  ───▶ mining loop
-   ┌──────────▶+-----------+
-   │                  │
-   │                  │ 401/403 dari API
-   │                  ▼
-   │             +-----------+
-   │             |  Expired  |    ← di-queue untuk refresh
-   │             +-----------+
-   │                  │ refresh failed terus-menerus (manual intervention)
-   │                  ▼
-   │             +-----------+
-   │             |   Dead    |
-   │             +-----------+
-   │
-   │   429 berkali-kali lipat
-   └─── (otomatis tidak ─── +-----------+
-       digunakan saat ini)     |  Banned   |
-                               +-----------+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: baru add ke state.json
+    Pending --> Active: register sukses
+    Active --> Active: mining loop
+    Active --> Expired: 401 / 403 dari API
+    Expired --> Active: refresh OK
+    Expired --> Dead: refresh gagal terus (perlu intervensi manual)
+    Active --> Banned: 429 berkali-kali (otomatis tidak digunakan saat ini)
 ```
 
 Mapping kode error → status:
@@ -437,43 +378,32 @@ Worst-case data loss: 30 detik mining progress. Akun + cookie tidak hilang.
 
 ## Diagram interaksi
 
-```
-            config.toml                              state.json
-                │                                        ▲
-                ▼                                        │
-        ┌───────────┐                            atomic save │
-        │   main.rs  │                             every 30s + on event
-        └────┬──────┘                                    │
-             │ spawn                                   │
-             ▼                                         │
-       ┌──────────────┐             ┌────────────────┐
-       │  Orchestrator │───────────▶│   StateStore   │
-       └───┬───────────┘             └────────────────┘
-           │ spawn 1 task per Active account                ▲
-           ▼                                                │
-       ┌────────────────┐                              update via
-       │  Account Loop  │                                  │
-       │  (per account) │                              status, balance, last_seen
-       └───│─────────────│─────────────────────────────────────┐
-            │             │                                                           │
-            │ submit job  │ HTTP POST /challenge,/mint,/me                               │
-            ▼             ▼                                                           │
-       ┌────────────┐      ┌───────────────┐                                  │
-       │ MiningPool │      │  Rpow2Client  │────────▶ api.rpow2.com    publish events
-       └────────────┘      └───────────────┘                                  │
-            ▲                                                                       │
-            │ oneshot reply (nonce, elapsed_ms)                                       │
-            │                                                                       ▼
-                                                                              ┌──────────────┐
-                                                                              │  DashBus    │
-                                                                              │ (broadcast) │
-                                                                              └─────┬────────┘
-                                                                                    │
-                                                                                    ▼
-                                                                              ┌──────────────┐
-                                                                              │ Dashboard   │
-                                                                              │ (ratatui)   │
-                                                                              └──────────────┘
+```mermaid
+flowchart LR
+    CFG[(config.toml)]
+    STJ[(state.json)]
+    M[main.rs]
+    O[Orchestrator]
+    SS[StateStore]
+    AL["Account Loop<br/>(per account)"]
+    MP[MiningPool]
+    RC[Rpow2Client]
+    API((api.rpow2.com))
+    DB["DashBus<br/>(broadcast)"]
+    DASH["Dashboard<br/>(ratatui)"]
+
+    CFG -.read at startup.-> M
+    M -- spawn --> O
+    O --> SS
+    SS <-.atomic save<br/>every 30s + on event.-> STJ
+    O -- "spawn 1 task per<br/>Active account" --> AL
+    AL -- submit job --> MP
+    MP -- "oneshot reply<br/>(nonce, elapsed_ms)" --> AL
+    AL -- "HTTP POST<br/>/challenge, /mint, /me" --> RC
+    RC --> API
+    AL -- "update<br/>status, balance, last_seen" --> SS
+    AL -- publish events --> DB
+    DB --> DASH
 ```
 
 ---

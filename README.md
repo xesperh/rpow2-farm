@@ -179,38 +179,30 @@ Single-thread SHA-256 hashrate on Zen 4 with SHA-NI (the `sha2 = "asm"` feature 
 
 ## Architecture
 
-```text
-       config.toml                      state.json (atomic, crash-safe)
-            |                                ^
-            v                                |
-      +----------+      +--------------+    +---------------+
-      | main.rs  |----->| Orchestrator |--->|  StateStore   |
-      +----------+      +--------------+    +---------------+
-                              |  ^                |
-       +----------------------+  |                |
-       | spawns one async task   |                |
-       | per Active account      |                |
-       v                         |                |
-  +---------+    submit jobs     |                |
-  | account |--------------------+                |
-  | mining  |          +-------------------+      |
-  | loop    |          |  Mining Pool      |      |
-  | x N     |--------->| (4 OS threads,    |      |
-  +---------+          |  shared)          |      |
-       |               +-------------------+      |
-       | mint /me                                 |
-       v                                          |
-  +-----------------+                             |
-  | rpow2 HTTP API  |                             |
-  +-----------------+                             |
-       ^                                          |
-       | events                                   |
-       v                                          |
-  +-------------------+                           |
-  | DashBus broadcast |---> ratatui TUI dashboard |
-  +-------------------+                           |
-                                                  v
-                                            persisted snapshots
+```mermaid
+flowchart LR
+    CFG[(config.toml)]
+    STJ[(state.json<br/>atomic, crash-safe)]
+    M[main.rs]
+    O[Orchestrator]
+    SS[StateStore]
+    AL["account mining loop<br/>(x N, one per Active account)"]
+    MP["Mining Pool<br/>(shared, 4 OS threads)"]
+    API[rpow2 HTTP API]
+    DB[DashBus broadcast]
+    DASH[ratatui TUI dashboard]
+
+    CFG --> M
+    M --> O
+    O --> SS
+    SS <-.persisted snapshots.-> STJ
+    O -- "spawns one async task<br/>per Active account" --> AL
+    AL -- submit jobs --> MP
+    MP -- nonce reply --> AL
+    AL -- "/challenge, /mint, /me" --> API
+    AL -- events --> DB
+    DB --> DASH
+    AL -- update --> SS
 ```
 
 Per-account loop:
