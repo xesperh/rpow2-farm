@@ -1,5 +1,5 @@
 [Unit]
-Description=rpow2-farm \u2014 multi-account rpow2.com miner with auto-registration
+Description=rpow2-farm — multi-account rpow2.com miner with auto-registration
 Documentation=https://github.com/local/rpow2-farm
 After=network-online.target
 Wants=network-online.target
@@ -12,7 +12,7 @@ Group=farm
 WorkingDirectory=/home/farm/rpow2-farm
 ExecStart=/home/farm/rpow2-farm/target/release/rpow2-farm --config /home/farm/rpow2-farm/config.toml run --no-dashboard
 
-# Logging \u2014 stdout/stderr go to journald; we ALSO write to logs/farm.log via tracing.
+# Logging — stdout/stderr go to journald; we ALSO write to logs/farm.log via tracing.
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=rpow2-farm

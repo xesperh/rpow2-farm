@@ -10,7 +10,7 @@ Setelah selesai dokumen ini, VPS kamu akan:
 - Firewall UFW aktif (cuma port 22 yang terbuka inbound).
 - `fail2ban` ban IP yang nyoba brute-force.
 - Auto-security-updates aktif.
-- (Opsional) Siap di-akses dari VS Code/Windsurf Remote-SSH \u2014 supaya Cascade AI bisa bantu langsung di VPS.
+- (Opsional) Siap di-akses dari VS Code/Windsurf Remote-SSH — supaya Cascade AI bisa bantu langsung di VPS.
 
 ---
 
@@ -49,12 +49,12 @@ ls $env:USERPROFILE\.ssh\
 ls -la ~/.ssh/
 ```
 
-Kalau ada file `id_ed25519` + `id_ed25519.pub` (atau `id_rsa` + `id_rsa.pub`) \u2014 udah ada, **skip ke step berikutnya**.
+Kalau ada file `id_ed25519` + `id_ed25519.pub` (atau `id_rsa` + `id_rsa.pub`) — udah ada, **skip ke step berikutnya**.
 
 ### Generate SSH key baru (kalau belum ada)
 
 ```powershell
-# Windows / macOS / Linux \u2014 sama persis
+# Windows / macOS / Linux — sama persis
 ssh-keygen -t ed25519 -C "rpow2-farm-vps"
 ```
 
@@ -63,7 +63,7 @@ Output:
 ```
 Generating public/private ed25519 key pair.
 Enter file in which to save the key (C:\Users\muham/.ssh/id_ed25519): [tekan ENTER]
-Enter passphrase (empty for no passphrase): [BUAT PASSPHRASE \u2014 catat di password manager]
+Enter passphrase (empty for no passphrase): [BUAT PASSPHRASE — catat di password manager]
 Enter same passphrase again: [ulangi]
 Your identification has been saved in C:\Users\muham/.ssh/id_ed25519
 Your public key has been saved in C:\Users\muham/.ssh/id_ed25519.pub
@@ -89,9 +89,9 @@ Output 1 baris panjang seperti:
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx rpow2-farm-vps
 ```
 
-**Salin string ini lengkap** \u2014 kita pasang di VPS sebentar lagi. Ini yang BOLEH disebar (public key).
+**Salin string ini lengkap** — kita pasang di VPS sebentar lagi. Ini yang BOLEH disebar (public key).
 
-> **JANGAN SALAH**: yang public key adalah file `.pub`. File `id_ed25519` (tanpa `.pub`) adalah private key \u2014 **JANGAN PERNAH** disebar / paste ke chat / upload ke git.
+> **JANGAN SALAH**: yang public key adalah file `.pub`. File `id_ed25519` (tanpa `.pub`) adalah private key — **JANGAN PERNAH** disebar / paste ke chat / upload ke git.
 
 ---
 
@@ -132,7 +132,7 @@ Adding new group `farm' (1000) ...
 Adding new user `farm' (1000) with group `farm' ...
 Creating home directory `/home/farm' ...
 Copying files from `/etc/skel' ...
-New password: [buat password kuat \u2014 catat di password manager]
+New password: [buat password kuat — catat di password manager]
 Retype new password: [ulangi]
 passwd: password updated successfully
 Changing the user information for farm
@@ -163,7 +163,7 @@ groups farm
 ## Pasang public key kamu di user `farm`
 
 ```bash
-# Di VPS sebagai root \u2014 masih
+# Di VPS sebagai root — masih
 mkdir -p /home/farm/.ssh
 chmod 700 /home/farm/.ssh
 
@@ -223,7 +223,7 @@ Welcome to Ubuntu 24.04 LTS (GNU/Linux ...)
 farm@vps:~$
 ```
 
-\u2705 Login pakai SSH key sukses.
+✅ Login pakai SSH key sukses.
 
 Kalau gagal:
 
@@ -237,11 +237,11 @@ Test sudo:
 
 ```bash
 farm@vps:~$ sudo whoami
-[sudo] password for farm: [password farm \u2014 BUKAN passphrase SSH key]
+[sudo] password for farm: [password farm — BUKAN passphrase SSH key]
 root
 ```
 
-\u2705 Sudo bekerja.
+✅ Sudo bekerja.
 
 **Jangan close session farm ini**. Lanjut step berikutnya di session farm (pakai `sudo` untuk command yang butuh privilege).
 
@@ -280,7 +280,7 @@ Cek tidak ada syntax error:
 
 ```bash
 sudo sshd -t
-# (kalau exit 0 tanpa output \u2192 OK)
+# (kalau exit 0 tanpa output → OK)
 ```
 
 Restart SSH service:
@@ -292,11 +292,11 @@ sudo systemctl restart ssh
 > **JANGAN CLOSE TERMINAL**. Test login dari **terminal ketiga** dulu sebelum yakin:
 
 ```powershell
-# Laptop \u2014 terminal ketiga (baru)
+# Laptop — terminal ketiga (baru)
 ssh farm@<IP-VPS-KAMU>
 # Harus sukses tanpa minta password (cuma minta SSH passphrase).
 
-# Test root login \u2014 harus DITOLAK
+# Test root login — harus DITOLAK
 ssh root@<IP-VPS-KAMU>
 # Permission denied (publickey).
 ```
@@ -353,7 +353,7 @@ sudo ufw allow 8080/tcp comment 'rpow2-farm web dashboard'
 
 ## Setup fail2ban
 
-`fail2ban` = monitor log SSH, kalau ada IP yang gagal login >5 kali \u2192 ban IP itu di iptables 10 menit.
+`fail2ban` = monitor log SSH, kalau ada IP yang gagal login >5 kali → ban IP itu di iptables 10 menit.
 
 ```bash
 sudo apt-get install -y fail2ban
@@ -476,13 +476,13 @@ sudo reboot
 # ssh farm@<IP>
 ```
 
-\u2705 Kalau semua lulus, VPS kamu sekarang **production-ready** untuk jalanin rpow2-farm.
+✅ Kalau semua lulus, VPS kamu sekarang **production-ready** untuk jalanin rpow2-farm.
 
 ---
 
 ## Setup VS Code/Windsurf Remote-SSH (opsional, untuk Cascade AI)
 
-Kalau kamu mau saya (Cascade AI) bantu langsung di VPS \u2014 build, edit config, debug error \u2014 cara aman-nya: pakai **Remote-SSH** extension. Saya tidak butuh credential apapun, saya tinggal "ride along" dengan koneksi SSH yang udah kamu buka.
+Kalau kamu mau saya (Cascade AI) bantu langsung di VPS — build, edit config, debug error — cara aman-nya: pakai **Remote-SSH** extension. Saya tidak butuh credential apapun, saya tinggal "ride along" dengan koneksi SSH yang udah kamu buka.
 
 ### Step 1: Install Remote-SSH extension
 
@@ -532,12 +532,12 @@ ssh my-vps
 2. Ketik **"Remote-SSH: Connect to Host"**.
 3. Pilih **`my-vps`** dari list.
 4. Pilih platform: **Linux**.
-5. Tunggu 30\u201360 detik (Windsurf install server-side helper di VPS).
+5. Tunggu 30–60 detik (Windsurf install server-side helper di VPS).
 6. Setelah connected, ada indikator hijau di pojok kiri bawah: **`SSH: my-vps`**.
 
 ### Step 4: Buka folder rpow2-farm
 
-`File \u2192 Open Folder \u2192` ketik `/home/farm/rpow2-farm` (atau path mana pun rpow2-farm kamu). Sekarang Windsurf "tinggal" di VPS.
+`File → Open Folder →` ketik `/home/farm/rpow2-farm` (atau path mana pun rpow2-farm kamu). Sekarang Windsurf "tinggal" di VPS.
 
 ### Step 5: Pakai Cascade
 
@@ -545,7 +545,7 @@ Buka chat panel Cascade. Tools saya (`run_command`, `edit`, `read_file`, dll) **
 
 - `cargo build --release` (di VPS).
 - Edit `config.toml` (di VPS).
-- `sudo systemctl status rpow2-farm` (di VPS, butuh sudo password kamu \u2014 saya akan minta lewat prompt).
+- `sudo systemctl status rpow2-farm` (di VPS, butuh sudo password kamu — saya akan minta lewat prompt).
 - Read `state.json` content untuk debug.
 - Tail `logs/farm.log`.
 
@@ -555,9 +555,9 @@ Buka chat panel Cascade. Tools saya (`run_command`, `edit`, `read_file`, dll) **
 
 - Jangan paste isi `~/.ssh/id_ed25519` (private key) ke chat.
 - Jangan paste password root / sudo ke chat.
-- Jangan paste app password Gmail / API keys ke chat \u2014 simpan di config file di VPS, saya bisa baca sebatas yang perlu.
+- Jangan paste app password Gmail / API keys ke chat — simpan di config file di VPS, saya bisa baca sebatas yang perlu.
 
-Kalau saya butuh sesuatu yang sensitif (misal app password Gmail untuk debug IMAP), saya akan tunjukkan command yang harus kamu jalankan sendiri \u2014 supaya kamu yang ketik passwordnya, bukan saya yang lihat.
+Kalau saya butuh sesuatu yang sensitif (misal app password Gmail untuk debug IMAP), saya akan tunjukkan command yang harus kamu jalankan sendiri — supaya kamu yang ketik passwordnya, bukan saya yang lihat.
 
 ---
 
@@ -575,7 +575,7 @@ Kalau saya butuh sesuatu yang sensitif (misal app password Gmail untuk debug IMA
 - [ ] unattended-upgrades aktif.
 - [ ] (Opsional) Remote-SSH dari Windsurf bekerja, bisa buka folder VPS langsung.
 
-Kalau semua \u2705, lanjut ke [`INSTALASI.md`](INSTALASI.md) untuk install Rust dan build farm \u2014 semua command-nya udah pakai user `farm`, jadi tinggal copy-paste.
+Kalau semua ✅, lanjut ke [`INSTALASI.md`](INSTALASI.md) untuk install Rust dan build farm — semua command-nya udah pakai user `farm`, jadi tinggal copy-paste.
 
 ---
 
@@ -604,9 +604,9 @@ passwd farm
 
 ### Q: Bagaimana kalau VPS provider hanya kasih password root, no SSH key support?
 
-Most providers (DigitalOcean, Vultr, Hetzner, Linode) sekarang sudah dukung SSH key saat create droplet/instance. Cek panel provider \u2014 ada section "SSH Keys" untuk paste public key kamu, lalu pilih saat create instance baru.
+Most providers (DigitalOcean, Vultr, Hetzner, Linode) sekarang sudah dukung SSH key saat create droplet/instance. Cek panel provider — ada section "SSH Keys" untuk paste public key kamu, lalu pilih saat create instance baru.
 
-Kalau provider lama / tidak dukung: login pakai password, langsung step "Pasang public key" di atas \u2014 bahkan untuk root, biar ini step ditambahkan ke `/root/.ssh/authorized_keys` juga (untuk emergency access). Tapi setelah disable PasswordAuth + PermitRootLogin no, root tetep tidak bisa login.
+Kalau provider lama / tidak dukung: login pakai password, langsung step "Pasang public key" di atas — bahkan untuk root, biar ini step ditambahkan ke `/root/.ssh/authorized_keys` juga (untuk emergency access). Tapi setelah disable PasswordAuth + PermitRootLogin no, root tetep tidak bisa login.
 
 ### Q: Kalau saya pakai cloud-init / Terraform untuk provision VPS, apakah ini masih relevan?
 
@@ -647,8 +647,8 @@ runcmd:
 ## Setelah hardening selesai
 
 Lanjut:
-- [`INSTALASI.md`](INSTALASI.md) \u2014 install Rust + build farm di user `farm`.
-- [`EMAIL-SETUP.md`](EMAIL-SETUP.md) \u2014 setup backend email.
-- [`PEMAKAIAN.md`](PEMAKAIAN.md) \u2014 jalankan farm via systemd.
+- [`INSTALASI.md`](INSTALASI.md) — install Rust + build farm di user `farm`.
+- [`EMAIL-SETUP.md`](EMAIL-SETUP.md) — setup backend email.
+- [`PEMAKAIAN.md`](PEMAKAIAN.md) — jalankan farm via systemd.
 
-Kalau pakai Remote-SSH dengan Cascade AI, dari sini saya bisa langsung bantu run command apa pun di VPS via chat \u2014 tinggal request "tolong build di VPS", "cek log error", dll.
+Kalau pakai Remote-SSH dengan Cascade AI, dari sini saya bisa langsung bantu run command apa pun di VPS via chat — tinggal request "tolong build di VPS", "cek log error", dll.

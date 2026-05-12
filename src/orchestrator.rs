@@ -5,7 +5,7 @@
 //! 2. Replenish state.json so we always have `target_accounts` Active
 //!    accounts (registers more if short, refreshes Expired ones).
 //! 3. For every Active account, spawn one async loop that:
-//!    `/challenge` \u2192 mine \u2192 `/mint` \u2192 update state \u2192 maybe auto-pool \u2192 sleep.
+//!    `/challenge` → mine → `/mint` → update state → maybe auto-pool → sleep.
 //! 4. Listen on a [`tokio::sync::broadcast`] for shutdown signals and
 //!    propagate them to every spawned task.
 //!
@@ -479,7 +479,7 @@ async fn run_account_loop(
             timestamp: Utc::now(),
         });
 
-        // Step 2: convert prefix hex \u2192 bytes.
+        // Step 2: convert prefix hex → bytes.
         let prefix_bytes = match hex_to_bytes(&chall.nonce_prefix) {
             Some(b) => b,
             None => {
@@ -511,7 +511,7 @@ async fn run_account_loop(
         let outcome = match reply_rx.await {
             Ok(o) => o,
             Err(_) => {
-                // Worker dropped without sending \u2014 treat as transient.
+                // Worker dropped without sending — treat as transient.
                 cancel.store(true, std::sync::atomic::Ordering::Relaxed);
                 sleep_ms_jittered(cfg.loop_pacing.sleep_on_error_ms, 0).await;
                 continue;
@@ -647,8 +647,8 @@ async fn handle_account_error(
         })
         .await;
     // For recoverable errors (new_status = None) skip publishing
-    // AccountStateChanged \u2014 it would re-broadcast `Active` to the
-    // notifier which then sends a misleading "\u2705 Active balance: 0"
+    // AccountStateChanged — it would re-broadcast `Active` to the
+    // notifier which then sends a misleading "✅ Active balance: 0"
     // Telegram message even though the account still has its real
     // balance. Only surface terminal status changes.
     if let Some(status) = new_status {

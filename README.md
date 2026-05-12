@@ -320,7 +320,7 @@ Don't manually edit `session_acquired_at` or `created_at`; they're informational
 - Proxy rotation. All accounts share the VPS's IP. Risky above ~300 accounts.
 - TLS fingerprint impersonation. We use rustls' default JA3 — fine for vanilla CDN, but if rpow2 ever puts Cloudflare bot-management in front, switch to a JA3-impersonating HTTP client.
 - IDLE-mode IMAP. We poll on a fixed interval (default 5 s). For >50 concurrent registrations, switch to a single shared IDLE listener — marked as v2.
-- Captcha solving for endpoints other than `/auth/request`. rpow2 only uses Turnstile on the auth endpoint, which is handled by the bundled Camoufox solver \u2014 see [`docs/SOLVER-SETUP.md`](docs/SOLVER-SETUP.md) for setup (self-host or paid service).
+- Captcha solving for endpoints other than `/auth/request`. rpow2 only uses Turnstile on the auth endpoint, which is handled by the bundled Camoufox solver — see [`docs/SOLVER-SETUP.md`](docs/SOLVER-SETUP.md) for setup (self-host or paid service).
 
 ---
 
@@ -330,10 +330,10 @@ The PoW work is pure SHA-256 hashing on tiny inputs. Modern x86_64 CPUs (your Ze
 
 | Implementation | Throughput / core | Notes |
 |---|---|---|
-| Rust `sha2 = "asm"` | ~80\u2013120 MH/s | This crate auto-enables SHA-NI when available |
-| C `OpenSSL EVP_sha256` | ~80\u2013120 MH/s | Same instruction set, same speed |
-| Go `crypto/sha256` | ~70\u2013100 MH/s | Has SHA-NI path since Go 1.21, ~10\u201320 % overhead |
-| Hand-tuned 4\u00d7-stream AVX2 | ~300\u2013400 MH/s | 4\u00d7 SIMD parallelism; **only worth it if CPU is your bottleneck** |
+| Rust `sha2 = "asm"` | ~80–120 MH/s | This crate auto-enables SHA-NI when available |
+| C `OpenSSL EVP_sha256` | ~80–120 MH/s | Same instruction set, same speed |
+| Go `crypto/sha256` | ~70–100 MH/s | Has SHA-NI path since Go 1.21, ~10–20 % overhead |
+| Hand-tuned 4×-stream AVX2 | ~300–400 MH/s | 4× SIMD parallelism; **only worth it if CPU is your bottleneck** |
 
 Since the rpow2 server's rate-limit dominates wall time, going from 80 MH/s to 300 MH/s buys you nothing here. Rust + `sha2 asm` is the right balance: same hashrate as C, much safer concurrency, modern async ergonomics.
 
@@ -353,7 +353,7 @@ Unit tests cover:
 - Mining pool cancellation contract.
 - Verify-URL extraction from plain-text and HTML email bodies.
 
-Integration tests (against a real rpow2 staging) are intentionally not committed \u2014 add your own under `tests/` if you want them.
+Integration tests (against a real rpow2 staging) are intentionally not committed — add your own under `tests/` if you want them.
 
 ---
 
@@ -363,7 +363,7 @@ Integration tests (against a real rpow2 staging) are intentionally not committed
 - [ ] IMAP IDLE listener (single connection serving all account registrations).
 - [ ] AVX2 multi-stream SHA-256 (kicks in if difficulty climbs).
 - [ ] Web dashboard (read-only, viewable from browser).
-- [ ] Account warm-up scheduler (don't go from 0 \u2192 100 instantly; ramp).
+- [ ] Account warm-up scheduler (don't go from 0 → 100 instantly; ramp).
 
 ---
 

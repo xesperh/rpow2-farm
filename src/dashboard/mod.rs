@@ -3,7 +3,7 @@
 //! Layout (full-screen):
 //!
 //! ```text
-//! +---- rpow2-farm v0.2.0 \u2014 mining: 3 workers, Zen 4 SHA-NI ----------------+
+//! +---- rpow2-farm v0.2.0 — mining: 3 workers, Zen 4 SHA-NI ----------------+
 //! |  active 47/50    pending 1   expired 2   dead 0                        |
 //! |  total mints 1,284   total balance 1,284   recent rate 12.4 mints/min  |
 //! +------------------------------------------------------------------------+

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>rpow2 farm \u2014 monitor</title>
+<title>rpow2 farm — monitor</title>
 <style>
   :root {
     --bg: #0e1014;
@@ -230,25 +230,25 @@
   <header>
     <h1>rpow2 farm</h1>
     <span class="subtitle">live monitor</span>
-    <span id="api-status" class="api-status">connecting\u2026</span>
+    <span id="api-status" class="api-status">connecting…</span>
   </header>
 
   <main>
     <div class="grid" id="kpi-grid">
-      <div class="card"><h3>active accounts</h3><div class="value green" id="kpi-active">\u2014</div><div class="sub" id="kpi-active-sub">/ \u2014 target</div></div>
-      <div class="card"><h3>mints / 5min</h3><div class="value accent" id="kpi-mints5">\u2014</div><div class="sub" id="kpi-mints5-sub">\u2014 mints/h projected</div></div>
-      <div class="card"><h3>total balance</h3><div class="value" id="kpi-balance">\u2014</div><div class="sub">RPOW (sum live)</div></div>
-      <div class="card"><h3>total minted</h3><div class="value blue" id="kpi-minted">\u2014</div><div class="sub">RPOW lifetime</div></div>
-      <div class="card"><h3>difficulty</h3><div class="value" id="kpi-diff">\u2014</div><div class="sub" id="kpi-diff-sub">bits</div></div>
-      <div class="card"><h3>est hashrate</h3><div class="value" id="kpi-hashrate">\u2014</div><div class="sub">MH/s aggregate</div></div>
-      <div class="card"><h3>uptime</h3><div class="value" id="kpi-uptime">\u2014</div><div class="sub" id="kpi-started">\u2014</div></div>
-      <div class="card"><h3>503 / 60min</h3><div class="value" id="kpi-overload">\u2014</div><div class="sub" id="kpi-last-overload">\u2014</div></div>
+      <div class="card"><h3>active accounts</h3><div class="value green" id="kpi-active">—</div><div class="sub" id="kpi-active-sub">/ — target</div></div>
+      <div class="card"><h3>mints / 5min</h3><div class="value accent" id="kpi-mints5">—</div><div class="sub" id="kpi-mints5-sub">— mints/h projected</div></div>
+      <div class="card"><h3>total balance</h3><div class="value" id="kpi-balance">—</div><div class="sub">RPOW (sum live)</div></div>
+      <div class="card"><h3>total minted</h3><div class="value blue" id="kpi-minted">—</div><div class="sub">RPOW lifetime</div></div>
+      <div class="card"><h3>difficulty</h3><div class="value" id="kpi-diff">—</div><div class="sub" id="kpi-diff-sub">bits</div></div>
+      <div class="card"><h3>est hashrate</h3><div class="value" id="kpi-hashrate">—</div><div class="sub">MH/s aggregate</div></div>
+      <div class="card"><h3>uptime</h3><div class="value" id="kpi-uptime">—</div><div class="sub" id="kpi-started">—</div></div>
+      <div class="card"><h3>503 / 60min</h3><div class="value" id="kpi-overload">—</div><div class="sub" id="kpi-last-overload">—</div></div>
     </div>
 
     <section>
       <h2>
         last mints
-        <span class="badge" id="mints-count">\u2014</span>
+        <span class="badge" id="mints-count">—</span>
         <div class="controls">
           <label>limit</label>
           <select id="mints-limit">
@@ -279,10 +279,10 @@
     <section>
       <h2>
         accounts
-        <span class="badge" id="accounts-count">\u2014</span>
+        <span class="badge" id="accounts-count">—</span>
         <div class="controls">
           <label>filter</label>
-          <input id="acct-filter" placeholder="email/status\u2026" />
+          <input id="acct-filter" placeholder="email/status…" />
           <label>sort</label>
           <select id="acct-sort">
             <option value="minted">most minted</option>
@@ -312,7 +312,7 @@
     <section>
       <h2>
         log
-        <span class="badge" id="log-count">\u2014</span>
+        <span class="badge" id="log-count">—</span>
         <div class="controls">
           <label>level</label>
           <select id="log-filter">
@@ -328,7 +328,7 @@
   </main>
 
   <footer>
-    auto-refresh every 3s \u2014 <span id="last-refresh">\u2014</span>
+    auto-refresh every 3s — <span id="last-refresh">—</span>
   </footer>
 
 <script>
@@ -336,11 +336,11 @@
   const HEADERS = TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {};
 
   const fmtPct = (n, d) => (d > 0 ? Math.round((n / d) * 100) : 0) + '%';
-  const fmtNum = (n) => (n == null ? '\u2014' : n.toLocaleString('en-US'));
-  const fmtFloat = (n, p = 1) => (n == null ? '\u2014' : Number(n).toFixed(p));
+  const fmtNum = (n) => (n == null ? '—' : n.toLocaleString('en-US'));
+  const fmtFloat = (n, p = 1) => (n == null ? '—' : Number(n).toFixed(p));
 
   function fmtDuration(secs) {
-    if (secs == null) return '\u2014';
+    if (secs == null) return '—';
     const h = Math.floor(secs / 3600);
     const m = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
@@ -349,7 +349,7 @@
     return `${s}s`;
   }
   function fmtRelative(iso) {
-    if (!iso) return '\u2014';
+    if (!iso) return '—';
     const t = new Date(iso).getTime();
     const diff = Math.max(0, Math.round((Date.now() - t) / 1000));
     if (diff < 60) return diff + 's ago';
@@ -358,7 +358,7 @@
     return Math.floor(diff / 86400) + 'd ago';
   }
   function fmtTime(iso) {
-    if (!iso) return '\u2014';
+    if (!iso) return '—';
     const d = new Date(iso);
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
@@ -380,12 +380,12 @@
   function renderStats(s) {
     document.getElementById('kpi-active').textContent = s.accounts.active;
     document.getElementById('kpi-active-sub').textContent =
-      `/ ${s.target_accounts} target \u00b7 ${s.accounts.pending} pending \u00b7 ${s.accounts.expired} expired \u00b7 ${s.accounts.dead} dead`;
+      `/ ${s.target_accounts} target · ${s.accounts.pending} pending · ${s.accounts.expired} expired · ${s.accounts.dead} dead`;
 
     document.getElementById('kpi-mints5').textContent = s.performance.mints_last_5min;
     const projHr = (s.performance.mints_last_5min / 5) * 60;
     document.getElementById('kpi-mints5-sub').textContent =
-      `${Math.round(projHr)} mints/h projected \u00b7 ${s.performance.mints_last_60min} last hour`;
+      `${Math.round(projHr)} mints/h projected · ${s.performance.mints_last_60min} last hour`;
 
     document.getElementById('kpi-balance').textContent = s.balances.total_balance_rpow;
     document.getElementById('kpi-minted').textContent = s.balances.total_minted_rpow;
@@ -396,9 +396,9 @@
       const klass = diff <= 25 ? 'green' : diff <= 30 ? 'accent' : 'yellow';
       document.getElementById('kpi-diff').className = 'value ' + klass;
       document.getElementById('kpi-diff-sub').textContent =
-        `bits \u00b7 changed ${fmtRelative(s.difficulty.last_change_at)}`;
+        `bits · changed ${fmtRelative(s.difficulty.last_change_at)}`;
     } else {
-      document.getElementById('kpi-diff').textContent = '\u2014';
+      document.getElementById('kpi-diff').textContent = '—';
     }
 
     document.getElementById('kpi-hashrate').textContent = fmtFloat(s.performance.est_hashrate_mhs, 1);
@@ -416,9 +416,9 @@
     const lastMintAge = s.performance.last_mint_at
       ? Math.round((Date.now() - new Date(s.performance.last_mint_at).getTime()) / 1000)
       : 999999;
-    if (lastMintAge < 60 && overload < 30) setApiStatus('ok', 'mining \u2014 healthy');
-    else if (lastMintAge < 300) setApiStatus('warn', 'mining \u2014 degraded (' + overload + ' overloads/h)');
-    else if (overload > 0) setApiStatus('bad', 'API outage \u2014 retrying');
+    if (lastMintAge < 60 && overload < 30) setApiStatus('ok', 'mining — healthy');
+    else if (lastMintAge < 300) setApiStatus('warn', 'mining — degraded (' + overload + ' overloads/h)');
+    else if (overload > 0) setApiStatus('bad', 'API outage — retrying');
     else setApiStatus('warn', 'idle');
   }
 
@@ -471,7 +471,7 @@
         `<td class="num">${r.minted_total_rpow}</td>` +
         `<td class="dim">${fmtRelative(r.last_mint_at)}</td>` +
         `<td class="dim" title="${(r.last_error || '').replaceAll('"', '&quot;')}">${
-          r.last_error ? r.last_error.slice(0, 70) : '\u2014'
+          r.last_error ? r.last_error.slice(0, 70) : '—'
         }</td>`;
       tbody.appendChild(tr);
     }

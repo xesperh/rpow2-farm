@@ -80,5 +80,5 @@ opt-level = 1
 
 [features]
 default = []
-# Enable AVX2 multi-stream SHA-256 (x86_64 only). Off by default \u2014 only worth it if CPU is the bottleneck.
+# Enable AVX2 multi-stream SHA-256 (x86_64 only). Off by default — only worth it if CPU is the bottleneck.
 simd-sha = []

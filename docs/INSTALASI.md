@@ -2,7 +2,7 @@
 
 Panduan ini mengasumsikan kamu punya **VPS Linux fresh** (Ubuntu 22.04 / 24.04 LTS atau Debian 12) dan akses SSH dengan **user normal yang punya `sudo`** (BUKAN root).
 
-> \u26a0\ufe0f **Belum punya user normal? VPS masih root + password?**
+> ⚠️ **Belum punya user normal? VPS masih root + password?**
 > Stop di sini, baca dulu **[`VPS-HARDENING.md`](VPS-HARDENING.md)** untuk bikin user baru, setup SSH key, disable root login, dan harden VPS. Setelah selesai, balik kemari dengan login user `farm` (atau apapun nama user-nya).
 
 ---
@@ -83,7 +83,7 @@ Verifikasi:
 
 ```bash
 cargo --version
-# cargo 1.82.0 (8f40fc59f 2024-08-21)  \u2190 versi mungkin beda, asal 1.74+
+# cargo 1.82.0 (8f40fc59f 2024-08-21)  ← versi mungkin beda, asal 1.74+
 rustc --version
 ```
 
@@ -107,7 +107,7 @@ sudo apt-get install -y \
 
 `htop` opsional, tapi enak buat monitor CPU sambil farm jalan.
 
-> **Note**: Walaupun project ini pakai `rustls-tls` (bukan native OpenSSL), `async-native-tls` (untuk IMAP) tetap butuh `libssl-dev`. Kalau kamu pakai backend tempmail saja dan tidak butuh IMAP, secara teori bisa skip `libssl-dev` \u2014 tapi gampang banget ganti backend nanti, jadi pasang aja sekalian.
+> **Note**: Walaupun project ini pakai `rustls-tls` (bukan native OpenSSL), `async-native-tls` (untuk IMAP) tetap butuh `libssl-dev`. Kalau kamu pakai backend tempmail saja dan tidak butuh IMAP, secara teori bisa skip `libssl-dev` — tapi gampang banget ganti backend nanti, jadi pasang aja sekalian.
 
 ---
 
@@ -136,13 +136,13 @@ unzip rpow2-farm.zip && cd rpow2-farm
 cargo build --release
 ```
 
-**Lama**: 3\u20135 menit di VPS 4-vCPU. Cargo akan:
+**Lama**: 3–5 menit di VPS 4-vCPU. Cargo akan:
 
 1. Download \~80 dependency crate dari crates.io.
 2. Compile semuanya sekali (cached di `~/.cargo/registry`).
 3. Compile binary dengan `opt-level=3`, `lto=fat`, `codegen-units=1`. Ini bikin binary lebih kencang tapi lambat di-compile.
 
-Output: `./target/release/rpow2-farm` (sekitar 15\u201320 MB stripped).
+Output: `./target/release/rpow2-farm` (sekitar 15–20 MB stripped).
 
 ### Kalau build gagal
 
@@ -154,7 +154,7 @@ Common errors:
 | `linker cc not found` | `sudo apt-get install build-essential` |
 | `error: cannot find -lssl` | `sudo apt-get install libssl-dev` |
 | `error[E0463]: can't find crate for std` | Toolchain corrupt: `rustup self update && rustup update stable` |
-| `out of memory` (saat link stage di VPS \u22641 GB RAM) | Tambah swap: `sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile` |
+| `out of memory` (saat link stage di VPS ≤1 GB RAM) | Tambah swap: `sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile` |
 
 ### Verifikasi build
 
@@ -174,9 +174,9 @@ cp config.example.toml config.toml
 
 `config.example.toml` udah lengkap, tapi pakai placeholder. Yang HARUS kamu edit minimal:
 
-1. **`target_accounts`** (default 50) \u2014 berapa akun mau dibikin.
-2. **`mining_workers`** (default 0 = auto) \u2014 0 berarti `cpu_cores - 1`. Manual: 3 untuk VPS 4-core kamu.
-3. **`[email]`** block \u2014 pilih satu provider (`catchall_imap` / `tempmail` / `gmail_alias`) dan isi block-nya. Detail di [`EMAIL-SETUP.md`](EMAIL-SETUP.md).
+1. **`target_accounts`** (default 50) — berapa akun mau dibikin.
+2. **`mining_workers`** (default 0 = auto) — 0 berarti `cpu_cores - 1`. Manual: 3 untuk VPS 4-core kamu.
+3. **`[email]`** block — pilih satu provider (`catchall_imap` / `tempmail` / `gmail_alias`) dan isi block-nya. Detail di [`EMAIL-SETUP.md`](EMAIL-SETUP.md).
 4. **`[auto_pool]`** kalau mau auto-collect ke wallet master.
 
 Contoh minimal pakai mail.tm (paling cepat untuk test):
@@ -212,12 +212,12 @@ Angka ekspektasi:
 
 | CPU | Hashrate single-thread |
 |---|---|
-| AMD EPYC 9354P (Zen 4) | 100\u2013130 MH/s |
-| AMD Ryzen 5/7/9 (Zen 3+) | 90\u2013120 MH/s |
-| Intel Xeon Ice Lake+ (SHA-NI) | 80\u2013110 MH/s |
-| Intel/AMD lama TANPA SHA-NI | 25\u201340 MH/s |
+| AMD EPYC 9354P (Zen 4) | 100–130 MH/s |
+| AMD Ryzen 5/7/9 (Zen 3+) | 90–120 MH/s |
+| Intel Xeon Ice Lake+ (SHA-NI) | 80–110 MH/s |
+| Intel/AMD lama TANPA SHA-NI | 25–40 MH/s |
 
-Kalau angka kamu < 50 MH/s, CPU kemungkinan tidak punya SHA-NI \u2014 tetap jalan, cuma mining 3\u20134\u00d7 lebih lambat. Cek dengan:
+Kalau angka kamu < 50 MH/s, CPU kemungkinan tidak punya SHA-NI — tetap jalan, cuma mining 3–4× lebih lambat. Cek dengan:
 
 ```bash
 grep -o 'sha_ni' /proc/cpuinfo | head -1
@@ -239,7 +239,7 @@ grep -o 'sha_ni' /proc/cpuinfo | head -1
 # # 0 accounts in state.json
 ```
 
-State masih kosong \u2014 wajar untuk pertama kali. Setelah farm jalan, daftar akun yang berhasil register akan muncul di sini.
+State masih kosong — wajar untuk pertama kali. Setelah farm jalan, daftar akun yang berhasil register akan muncul di sini.
 
 ---
 
@@ -247,7 +247,7 @@ State masih kosong \u2014 wajar untuk pertama kali. Setelah farm jalan, daftar a
 
 Sebelum jalanin farm di mode normal, kamu HARUS pilih dan setup email backend. Tanpa ini, auto-registrasi gagal di langkah `wait_for_verify_link`.
 
-\u2192 Lanjut ke **[`EMAIL-SETUP.md`](EMAIL-SETUP.md)**
+→ Lanjut ke **[`EMAIL-SETUP.md`](EMAIL-SETUP.md)**
 
 ---
 
@@ -281,6 +281,6 @@ Setelah itu, kamu tinggal edit `config.toml` (terutama `[email]` block) dan jala
 
 Setelah binary terbangun + config terisi:
 
-- **[`PEMAKAIAN.md`](PEMAKAIAN.md)** \u2014 cara jalanin (foreground, systemd, Docker), monitoring, scaling.
-- **[`KONFIGURASI.md`](KONFIGURASI.md)** \u2014 fine-tuning angka di config.toml.
-- **[`FAQ.md`](FAQ.md)** \u2014 troubleshooting kalau ada error.
+- **[`PEMAKAIAN.md`](PEMAKAIAN.md)** — cara jalanin (foreground, systemd, Docker), monitoring, scaling.
+- **[`KONFIGURASI.md`](KONFIGURASI.md)** — fine-tuning angka di config.toml.
+- **[`FAQ.md`](FAQ.md)** — troubleshooting kalau ada error.

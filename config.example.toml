@@ -76,14 +76,14 @@ backoff_jitter = 0.3
 provider = "catchall_imap"  # or "tempmail" or "gmail_alias"
 
 # Hard cap on concurrent IMAP login sessions across the whole bot.
-# 1 = strictly serial (safest for Gmail App Passwords \u2014 sustained
+# 1 = strictly serial (safest for Gmail App Passwords — sustained
 # parallel logins from one account is the #1 trigger of credential
 # revocation). Bump only if you have a self-hosted IMAP that can
 # take more parallelism, or on small farms where serial polling is
 # too slow.
 imap_max_concurrent_logins = 1
 
-# Backend 1: own domain with catch-all forwarder \u2192 IMAP inbox
+# Backend 1: own domain with catch-all forwarder → IMAP inbox
 # Setup: buy a domain, set MX to Cloudflare Email Routing (free), forward
 # *@yourdomain.com to a Gmail. Enable IMAP + app-password on that Gmail.
 [email.catchall_imap]
@@ -115,7 +115,7 @@ poll_interval_ms = 5000
 max_wait_secs    = 120
 
 # Background IMAP credential probe. Detects revoked App Passwords /
-# expired tokens before every refresh silently fails. On Ok\u2192Broken
+# expired tokens before every refresh silently fails. On Ok→Broken
 # transition (or while broken longer than alert_cooldown_secs) sends
 # a Telegram alert if [notifications.telegram] is configured.
 # No-op for the tempmail backend.
@@ -133,7 +133,7 @@ enabled            = false
 master_email       = "master@yourdomain.com"
 threshold          = 50          # send when balance >= threshold
 keep_balance       = 5           # keep this much in source account (avoid 0 balance)
-send_jitter_secs   = 30          # randomize send time \u00b1jitter to avoid lockstep
+send_jitter_secs   = 30          # randomize send time ±jitter to avoid lockstep
 send_after_n_mints = 0           # 0 = check every mint; >0 = check every N mints
 
 # ====================================================================
@@ -167,8 +167,8 @@ json          = false
 # ====================================================================
 # Notifications: push events ke Telegram (atau channel lain di masa depan)
 # Setup:
-#   1. @BotFather di Telegram \u2192 /newbot \u2192 copy token
-#   2. /start chat ke bot \u2192 buka @userinfobot \u2192 copy chat_id
+#   1. @BotFather di Telegram → /newbot → copy token
+#   2. /start chat ke bot → buka @userinfobot → copy chat_id
 #   3. Set bot_token + chat_id di bawah, enabled = true, restart farm
 # ====================================================================
 [notifications.telegram]

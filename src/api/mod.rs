@@ -4,11 +4,11 @@
 //! JS bundle, which posts JSON to `https://api.rpow2.com`):
 //!
 //! ```text
-//! POST /auth/request    {email}                   \u2192 magic-link sent (TTL 15 min)
-//! GET  /auth/verify     ?token=...                \u2192 sets `rpow_session` cookie
+//! POST /auth/request    {email}                   → magic-link sent (TTL 15 min)
+//! GET  /auth/verify     ?token=...                → sets `rpow_session` cookie
 //! POST /auth/logout
-//! GET  /me                                          \u2192 {email, balance_base_units, minted_base_units, sent_base_units, received_base_units, ...}
-//! POST /challenge                                   \u2192 {challenge_id, nonce_prefix, difficulty_bits}
+//! GET  /me                                          → {email, balance_base_units, minted_base_units, sent_base_units, received_base_units, ...}
+//! POST /challenge                                   → {challenge_id, nonce_prefix, difficulty_bits}
 //! POST /mint            {challenge_id, solution_nonce}
 //! POST /send            {recipient_email, amount_base_units, idempotency_key}
 //! GET  /activity

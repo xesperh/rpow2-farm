@@ -45,7 +45,7 @@ pub enum DashEvent {
         master_email: String,
         timestamp: DateTime<Utc>,
     },
-    /// A new challenge was fetched from rpow2 \u2014 surfaces current
+    /// A new challenge was fetched from rpow2 — surfaces current
     /// server-side difficulty so we can detect drops and log over time.
     DifficultyObserved {
         difficulty_bits: u32,
@@ -79,7 +79,7 @@ pub enum LogLevel {
 
 #[derive(Clone)]
 pub struct DashBus {
-    /// `None` when the dashboard is disabled \u2014 sends become no-ops.
+    /// `None` when the dashboard is disabled — sends become no-ops.
     sender: Option<broadcast::Sender<DashEvent>>,
     /// Optional in-memory ring buffer of recent log lines.
     /// The dashboard renders the last N entries.
@@ -120,7 +120,7 @@ impl DashBus {
             buf.push(event.clone());
         }
         if let Some(tx) = &self.sender {
-            // No subscribers \u2192 SendError ignored.
+            // No subscribers → SendError ignored.
             let _ = tx.send(event);
         }
     }

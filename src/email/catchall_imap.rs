@@ -3,10 +3,10 @@
 //! Setup walkthrough:
 //! 1. Buy a cheap domain (e.g. `xn--mining42-spu.xyz`).
 //! 2. Set MX records to Cloudflare Email Routing (free).
-//! 3. In Cloudflare dashboard \u2192 Email \u2192 Email Routing \u2192 add a catch-all
+//! 3. In Cloudflare dashboard → Email → Email Routing → add a catch-all
 //!    rule that forwards `*@yourdomain.com` to a Gmail you control.
 //! 4. In that Gmail, enable IMAP and create an "App password" for the
-//!    bot (Google account \u2192 Security \u2192 App passwords).
+//!    bot (Google account → Security → App passwords).
 //! 5. Put the values in `[email.catchall_imap]` in `config.toml`.
 //!
 //! Address generation: random 16-char alphanumeric local-part to avoid

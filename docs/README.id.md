@@ -1,4 +1,4 @@
-# rpow2-farm \u2014 Dokumentasi Bahasa Indonesia
+# rpow2-farm — Dokumentasi Bahasa Indonesia
 
 > Multi-account miner untuk [rpow2.com](https://rpow2.com) dengan auto-registrasi, verifikasi email otomatis, mining pool bersama, auto-pool, dan dashboard TUI live.
 
@@ -24,10 +24,10 @@ rpow2.com adalah situs faucet/PoW (proof-of-work). Pengguna mining token RPOW de
 
 **rpow2-farm** adalah tool yang:
 
-1. **Mendaftarkan banyak akun otomatis** \u2014 bot generate email random, kirim ke endpoint `/auth/request`, baca email verifikasi, klik link, simpan cookie.
-2. **Mining paralel di banyak akun** \u2014 satu shared mining pool memakai semua core CPU, di-share antar akun via FIFO queue.
+1. **Mendaftarkan banyak akun otomatis** — bot generate email random, kirim ke endpoint `/auth/request`, baca email verifikasi, klik link, simpan cookie.
+2. **Mining paralel di banyak akun** — satu shared mining pool memakai semua core CPU, di-share antar akun via FIFO queue.
 3. **Otomatis refresh sesi** kalau cookie expired.
-4. **Auto-pool token** \u2014 otomatis kirim balance dari akun-akun ke 1 wallet master begitu balance >= threshold.
+4. **Auto-pool token** — otomatis kirim balance dari akun-akun ke 1 wallet master begitu balance >= threshold.
 5. **Monitoring real-time** lewat dashboard TUI di terminal.
 
 Protokol API rpow2 di-reverse-engineer dari bundle JS yang publik.
@@ -55,13 +55,13 @@ Protokol API rpow2 di-reverse-engineer dari bundle JS yang publik.
 
 Urutan baca yang disarankan untuk pengguna baru:
 
-1. **[`VPS-HARDENING.md`](VPS-HARDENING.md)** \u2014 **WAJIB pertama** kalau VPS masih root + password. Bikin user baru, SSH key, disable root login, firewall, fail2ban.
-2. **[`INSTALASI.md`](INSTALASI.md)** \u2014 install Rust, build binary, taruh config.
-3. **[`EMAIL-SETUP.md`](EMAIL-SETUP.md)** \u2014 pilih dan setup 1 dari 3 backend email.
-4. **[`KONFIGURASI.md`](KONFIGURASI.md)** \u2014 fine-tune `config.toml` sesuai target.
-5. **[`PEMAKAIAN.md`](PEMAKAIAN.md)** \u2014 jalanin, monitor, scaling.
-6. **[`ARSITEKTUR.md`](ARSITEKTUR.md)** \u2014 (opsional, kalau penasaran cara kerja internalnya).
-7. **[`FAQ.md`](FAQ.md)** \u2014 buka kalau ada error / hal aneh.
+1. **[`VPS-HARDENING.md`](VPS-HARDENING.md)** — **WAJIB pertama** kalau VPS masih root + password. Bikin user baru, SSH key, disable root login, firewall, fail2ban.
+2. **[`INSTALASI.md`](INSTALASI.md)** — install Rust, build binary, taruh config.
+3. **[`EMAIL-SETUP.md`](EMAIL-SETUP.md)** — pilih dan setup 1 dari 3 backend email.
+4. **[`KONFIGURASI.md`](KONFIGURASI.md)** — fine-tune `config.toml` sesuai target.
+5. **[`PEMAKAIAN.md`](PEMAKAIAN.md)** — jalanin, monitor, scaling.
+6. **[`ARSITEKTUR.md`](ARSITEKTUR.md)** — (opsional, kalau penasaran cara kerja internalnya).
+7. **[`FAQ.md`](FAQ.md)** — buka kalau ada error / hal aneh.
 
 Kalau kamu **udah pernah pakai miner serupa** dan tinggal mau cepat:
 
@@ -73,7 +73,7 @@ sudo apt-get install -y build-essential pkg-config libssl-dev
 git clone <repo> rpow2-farm && cd rpow2-farm
 cargo build --release
 cp config.example.toml config.toml
-# Edit config.toml \u2192 isi [email] block
+# Edit config.toml → isi [email] block
 ./target/release/rpow2-farm
 ```
 
@@ -83,16 +83,16 @@ cp config.example.toml config.toml
 
 Spec minimum yang masuk akal:
 
-| Komponen | Minimum | Rekomendasi (untuk 100\u2013300 akun) |
+| Komponen | Minimum | Rekomendasi (untuk 100–300 akun) |
 |---|---|---|
 | CPU | 2 vCPU | 4+ vCPU dengan SHA-NI (AMD Zen 2+, Intel Ice Lake+) |
 | RAM | 1 GB | 4+ GB |
 | Storage | 5 GB | 10 GB |
 | OS | Linux x86_64 | Ubuntu 22.04 / 24.04 LTS atau Debian 12 |
 | Network | IPv4 + outbound HTTPS:443 | + IMAPS:993 kalau pakai email backend IMAP |
-| GPU | Tidak perlu | Tidak perlu \u2014 PoW pakai CPU-SHA-NI |
+| GPU | Tidak perlu | Tidak perlu — PoW pakai CPU-SHA-NI |
 
-**Catatan**: VPS tester punya AMD EPYC 9354P 4-vCPU, 15 GB RAM, 200 GB disk \u2014 itu jauh lebih dari cukup untuk 100\u2013300 akun. Lihat [`PEMAKAIAN.md \u2192 Estimasi kapasitas`](PEMAKAIAN.md#estimasi-kapasitas) untuk angka detail.
+**Catatan**: VPS tester punya AMD EPYC 9354P 4-vCPU, 15 GB RAM, 200 GB disk — itu jauh lebih dari cukup untuk 100–300 akun. Lihat [`PEMAKAIAN.md → Estimasi kapasitas`](PEMAKAIAN.md#estimasi-kapasitas) untuk angka detail.
 
 ---
 
@@ -122,7 +122,7 @@ cp config.example.toml config.toml
 # 6. Edit config: pilih email backend (lihat EMAIL-SETUP.md)
 nano config.toml
 
-# 7. Smoke test \u2014 cek hashrate CPU dulu
+# 7. Smoke test — cek hashrate CPU dulu
 ./target/release/rpow2-farm bench
 
 # 8. Run foreground (Ctrl+C atau 'q' untuk berhenti)
@@ -132,16 +132,16 @@ nano config.toml
 Kalau semua jalan, kamu akan lihat dashboard TUI seperti ini:
 
 ```text
-\u250c rpow2-farm v0.2.0 \u2014 uptime 02m31s \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-\u2502 ACTIVE   47 PENDING  1 EXPIRED  2 DEAD  0                    \u2502
-\u2502 MINTS   284 BALANCE  284 RATE 12.4 mints/min                  \u2502
-\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-\u250c Accounts (50) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-\u2502 EMAIL                       STATUS  BAL MINTED LAST MINT ERR \u2502
-\u2502 a8j2x9...@yourdomain.click   ACTIVE   12     12     2s ago  - \u2502
-\u2502 b7k1p3...@yourdomain.click   ACTIVE    7      7     5s ago  - \u2502
-\u2502 ...                                                          \u2502
-\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+┌ rpow2-farm v0.2.0 — uptime 02m31s ────────────────────┐
+│ ACTIVE   47 PENDING  1 EXPIRED  2 DEAD  0                    │
+│ MINTS   284 BALANCE  284 RATE 12.4 mints/min                  │
+└──────────────────────────────────────────────────────────────┘
+┌ Accounts (50) ─────────────────────────────────┐
+│ EMAIL                       STATUS  BAL MINTED LAST MINT ERR │
+│ a8j2x9...@yourdomain.click   ACTIVE   12     12     2s ago  - │
+│ b7k1p3...@yourdomain.click   ACTIVE    7      7     5s ago  - │
+│ ...                                                          │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -151,9 +151,9 @@ Kalau semua jalan, kamu akan lihat dashboard TUI seperti ini:
 | File | Isi |
 |---|---|
 | [`VPS-HARDENING.md`](VPS-HARDENING.md) | Bikin user baru, SSH key, disable root login, UFW, fail2ban, setup Remote-SSH |
-| [`INSTALASI.md`](INSTALASI.md) | Install dari nol di VPS baru \u2014 Rust, build deps, clone, build, config |
+| [`INSTALASI.md`](INSTALASI.md) | Install dari nol di VPS baru — Rust, build deps, clone, build, config |
 | [`EMAIL-SETUP.md`](EMAIL-SETUP.md) | Setup 3 backend email: Cloudflare catchall, mail.tm, Gmail alias |
-| [`SOLVER-SETUP.md`](SOLVER-SETUP.md) | Setup Cloudflare Turnstile solver \u2014 self-host Camoufox di laptop + reverse SSH tunnel, ATAU pakai paid service (2Captcha / CapSolver / AntiCaptcha / NopeCHA) |
+| [`SOLVER-SETUP.md`](SOLVER-SETUP.md) | Setup Cloudflare Turnstile solver — self-host Camoufox di laptop + reverse SSH tunnel, ATAU pakai paid service (2Captcha / CapSolver / AntiCaptcha / NopeCHA) |
 | [`KONFIGURASI.md`](KONFIGURASI.md) | Reference tiap field di `config.toml` |
 | [`PEMAKAIAN.md`](PEMAKAIAN.md) | Run di foreground, systemd, Docker, monitoring, scaling, hot-reload |
 | [`ARSITEKTUR.md`](ARSITEKTUR.md) | Cara kerja internal: PoW, mining pool, state machine, event bus |
@@ -166,9 +166,9 @@ Kalau semua jalan, kamu akan lihat dashboard TUI seperti ini:
 Tool ini melakukan **mass-account creation** terhadap rpow2.com. Sebelum jalanin, paham dulu:
 
 1. **TOS rpow2**: Cek apakah TOS situs melarang multi-account/automated mining. Project ini disediakan untuk **edukasi reverse-engineering & sistem terdistribusi**. Penggunaan komersial / mass-abuse adalah tanggung jawab kamu sendiri.
-2. **IP risk**: Semua akun mining dari 1 IP VPS. Server bisa fingerprint pola dan ban IP. Mulai dari 10\u201320 akun dulu, naik bertahap.
+2. **IP risk**: Semua akun mining dari 1 IP VPS. Server bisa fingerprint pola dan ban IP. Mulai dari 10–20 akun dulu, naik bertahap.
 3. **Email backend**: Kalau pakai mail.tm, rpow2 bisa block disposable domain. Kalau pakai Gmail plus-alias, kemungkinan besar terdeteksi sebagai duplikat.
-4. **Rate-limit**: Kalau IP kena 429 berulang, miner secara otomatis back-off. Tapi kalau persistent, IP udah ke-flag \u2014 ganti VPS atau pakai proxy (belum di-implement, di-roadmap v2).
+4. **Rate-limit**: Kalau IP kena 429 berulang, miner secara otomatis back-off. Tapi kalau persistent, IP udah ke-flag — ganti VPS atau pakai proxy (belum di-implement, di-roadmap v2).
 5. **Token economy**: rpow2 adalah situs faucet eksperimental. Token RPOW belum tentu punya nilai finansial. Jangan harapkan profit besar.
 
 Kontributor proyek ini tidak bertanggung jawab atas konsekuensi dari penggunaan kamu. Pakailah dengan tanggung jawab dan dalam batas TOS situs target.

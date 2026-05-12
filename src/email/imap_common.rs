@@ -10,7 +10,7 @@
 //! 6. Mark the message as Seen so we don't re-pick it up.
 //!
 //! Uses `async-imap` over `async-native-tls` on the tokio runtime. The
-//! IMAP session is opened fresh each time we poll \u2014 this is a tiny
+//! IMAP session is opened fresh each time we poll — this is a tiny
 //! overhead (one TLS handshake per poll, ~200 ms) but avoids the
 //! complexity of a shared persistent connection across many tasks.
 //!
@@ -184,7 +184,7 @@ pub async fn poll_once_for_recipient(
             .collect::<Vec<_>>()
             .join(",");
         // store returns Result<Stream>; we must drain the stream for the
-        // command to actually flush. Best-effort \u2014 don't fail the poll.
+        // command to actually flush. Best-effort — don't fail the poll.
         match session.store(seq_set, "+FLAGS (\\Seen)").await {
             Ok(mut s) => {
                 while let Some(_row) = s.next().await {
@@ -329,7 +329,7 @@ pub async fn wait_for_link(
             Ok(None) => {}
             Err(e) => {
                 warn!(address = %handle.address, "imap poll error: {e}");
-                // Don't bail on a single transient failure \u2014 keep polling.
+                // Don't bail on a single transient failure — keep polling.
             }
         }
 

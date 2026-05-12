@@ -24,44 +24,44 @@ Dokumen ini buat kamu yang penasaran cara kerja internalnya, atau yang mau modif
 
 ```
 src/
-\u251c\u2500\u2500 lib.rs                    # crate root, re-export modul
-\u251c\u2500\u2500 main.rs                   # CLI shell tipis
-\u251c\u2500\u2500 error.rs                  # FarmError + classifier (transient/dead)
-\u251c\u2500\u2500 config.rs                 # TOML schema (Config + sub-structs)
-\u251c\u2500\u2500 api/                      # HTTP client untuk rpow2.com
-\u2502   \u251c\u2500\u2500 mod.rs                # method-level wrappers (auth_request, mint, dst)
-\u2502   \u251c\u2500\u2500 client.rs             # Rpow2Client (reqwest + cookie + retry)
-\u2502   \u2514\u2500\u2500 types.rs              # request/response struct serde
-\u251c\u2500\u2500 miner/                    # SHA-256 PoW core
-\u2502   \u251c\u2500\u2500 mod.rs                # re-export
-\u2502   \u251c\u2500\u2500 pow.rs                # mine_range, hex_to_bytes, trailing_zero_bits
-\u2502   \u2514\u2500\u2500 scheduler.rs          # MiningHandle, MiningJob, dispatcher
-\u251c\u2500\u2500 account/
-\u2502   \u251c\u2500\u2500 mod.rs
-\u2502   \u2514\u2500\u2500 store.rs              # AccountRecord + StateStore (atomic JSON save)
-\u251c\u2500\u2500 email/                    # 3 backend pluggable
-\u2502   \u251c\u2500\u2500 mod.rs                # EmailProvider trait + extract_verify_url regex
-\u2502   \u251c\u2500\u2500 imap_common.rs        # poll_once_for_recipient + wait_for_link
-\u2502   \u251c\u2500\u2500 catchall_imap.rs      # CatchallImapProvider
-\u2502   \u251c\u2500\u2500 gmail_alias.rs        # GmailAliasProvider
-\u2502   \u2514\u2500\u2500 tempmail.rs           # TempmailProvider (mail.tm REST)
-\u251c\u2500\u2500 auth/
-\u2502   \u2514\u2500\u2500 mod.rs                # register_new_account + refresh_existing_account
-\u251c\u2500\u2500 orchestrator.rs           # top-level coordinator
-\u251c\u2500\u2500 pool.rs                   # auto-pool: send tokens ke master
-\u2514\u2500\u2500 dashboard/
-    \u251c\u2500\u2500 events.rs             # DashBus (broadcast channel)
-    \u2514\u2500\u2500 mod.rs                # ratatui TUI render loop
+├── lib.rs                    # crate root, re-export modul
+├── main.rs                   # CLI shell tipis
+├── error.rs                  # FarmError + classifier (transient/dead)
+├── config.rs                 # TOML schema (Config + sub-structs)
+├── api/                      # HTTP client untuk rpow2.com
+│   ├── mod.rs                # method-level wrappers (auth_request, mint, dst)
+│   ├── client.rs             # Rpow2Client (reqwest + cookie + retry)
+│   └── types.rs              # request/response struct serde
+├── miner/                    # SHA-256 PoW core
+│   ├── mod.rs                # re-export
+│   ├── pow.rs                # mine_range, hex_to_bytes, trailing_zero_bits
+│   └── scheduler.rs          # MiningHandle, MiningJob, dispatcher
+├── account/
+│   ├── mod.rs
+│   └── store.rs              # AccountRecord + StateStore (atomic JSON save)
+├── email/                    # 3 backend pluggable
+│   ├── mod.rs                # EmailProvider trait + extract_verify_url regex
+│   ├── imap_common.rs        # poll_once_for_recipient + wait_for_link
+│   ├── catchall_imap.rs      # CatchallImapProvider
+│   ├── gmail_alias.rs        # GmailAliasProvider
+│   └── tempmail.rs           # TempmailProvider (mail.tm REST)
+├── auth/
+│   └── mod.rs                # register_new_account + refresh_existing_account
+├── orchestrator.rs           # top-level coordinator
+├── pool.rs                   # auto-pool: send tokens ke master
+└── dashboard/
+    ├── events.rs             # DashBus (broadcast channel)
+    └── mod.rs                # ratatui TUI render loop
 ```
 
 Tanggung-jawab modul (single-responsibility):
 
 - **`config`**: parse TOML, validasi.
-- **`api`**: bicara HTTP dengan rpow2 \u2014 kasih retry/backoff, parse error envelope.
+- **`api`**: bicara HTTP dengan rpow2 — kasih retry/backoff, parse error envelope.
 - **`miner`**: hashing + scheduling, tidak tahu apa-apa soal akun atau HTTP.
 - **`account`**: persistence model + state machine state.
 - **`email`**: abstrak baca-email-dengan-verify-link, 3 implementasi.
-- **`auth`**: orkestrasi register/refresh \u2014 jembatan email + api.
+- **`auth`**: orkestrasi register/refresh — jembatan email + api.
 - **`pool`**: side effect transfer balance.
 - **`orchestrator`**: glue semuanya jadi 1 sistem yang jalan.
 - **`dashboard`**: read-only consumer dari event bus.
@@ -92,11 +92,11 @@ Format error envelope:
 ```
 
 Error class yang ditemui:
-- `400 BAD_REQUEST` \u2014 input salah (ditampilkan di response message).
-- `401 Unauthorized` \u2014 cookie expired atau invalid \u2192 mark Expired.
-- `403 Forbidden` \u2014 same as 401 atau ban (treat as Expired juga).
-- `429 Too Many Requests` \u2014 rate-limit. Kita back-off panjang.
-- `500\u2013503` \u2014 server error \u2192 retry transient.
+- `400 BAD_REQUEST` — input salah (ditampilkan di response message).
+- `401 Unauthorized` — cookie expired atau invalid → mark Expired.
+- `403 Forbidden` — same as 401 atau ban (treat as Expired juga).
+- `429 Too Many Requests` — rate-limit. Kita back-off panjang.
+- `500–503` — server error → retry transient.
 
 ---
 
@@ -127,14 +127,14 @@ fn trailing_zero_bits(hash: &[u8]) -> u32 {
 }
 ```
 
-Difficulty observasi: ~22\u201326 bits (sesuai dengan UI rpow2 yang nampilin "MH/s").
+Difficulty observasi: ~22–26 bits (sesuai dengan UI rpow2 yang nampilin "MH/s").
 
 Expected work:
-- 22 bits \u2192 average 4M hash \u2192 \u00b1 50ms di Zen 4 single-thread (80 MH/s).
-- 24 bits \u2192 average 16M hash \u2192 \u00b1 200ms.
-- 26 bits \u2192 average 67M hash \u2192 \u00b1 800ms.
+- 22 bits → average 4M hash → ± 50ms di Zen 4 single-thread (80 MH/s).
+- 24 bits → average 16M hash → ± 200ms.
+- 26 bits → average 67M hash → ± 800ms.
 
-Karena PoW ringan, bottleneck wall-time = network round-trip ke api.rpow2.com (\u00b1 100\u2013300ms \u00d7 2 untuk challenge + mint).
+Karena PoW ringan, bottleneck wall-time = network round-trip ke api.rpow2.com (± 100–300ms × 2 untuk challenge + mint).
 
 ### SHA-NI hardware acceleration
 
@@ -147,8 +147,8 @@ Feature `asm` aktifkan inline assembly yang auto-detect SHA-NI (`SHA1`, `SHA256`
 
 | CPU | Tanpa SHA-NI | Dengan SHA-NI |
 |---|---|---|
-| Single-thread | 25\u201340 MH/s | 80\u2013120 MH/s |
-| 4-core paralel | 100\u2013160 MH/s | 320\u2013480 MH/s |
+| Single-thread | 25–40 MH/s | 80–120 MH/s |
+| 4-core paralel | 100–160 MH/s | 320–480 MH/s |
 
 Cek apakah CPU kamu punya:
 ```bash
@@ -162,44 +162,44 @@ grep -o 'sha_ni' /proc/cpuinfo | head -1
 Layout:
 
 ```
-                    \u250c\u2500\u2500 mpsc channel \u2500\u2500\u2500\u2500\u2510
-account A loop \u2500\u2500\u2500\u2500\u2500\u25b6\u2502  jobs queue       \u2502
-account B loop \u2500\u2500\u2500\u2500\u2500\u25b6\u2502  (FIFO, depth=N)  \u2502
-account C loop \u2500\u2500\u2500\u2500\u2500\u25b6\u2502                    \u2502
-...                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-                              \u2502
-                              \u25bc
-                    \u250c\u2500\u2500 dispatcher (1 task) \u2500\u2500\u2510
-                    \u2502  pull job, kasih ke    \u2502
-                    \u2502  spawn_blocking thread \u2502
-                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-                             \u2502
-                             \u25bc
-                    \u250c\u2500\u2500 spawn_blocking task \u2500\u2500\u2510
-                    \u2502  std::thread::scope    \u2502
-                    \u2502  fork N OS thread:     \u2502
-                    \u2502    thread 0: nonce 0,4,8...
-                    \u2502    thread 1: nonce 1,5,9...
-                    \u2502    thread 2: nonce 2,6,10...
-                    \u2502    thread 3: nonce 3,7,11...
-                    \u2502  saling cancel via    \u2502
-                    \u2502  Arc<AtomicBool>      \u2502
-                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-                             \u2502
-                             \u25bc oneshot reply
+                    ┌── mpsc channel ────┐
+account A loop ─────▶│  jobs queue       │
+account B loop ─────▶│  (FIFO, depth=N)  │
+account C loop ─────▶│                    │
+...                  └────────┬──────────┘
+                              │
+                              ▼
+                    ┌── dispatcher (1 task) ──┐
+                    │  pull job, kasih ke    │
+                    │  spawn_blocking thread │
+                    └────────┬─────────────┘
+                             │
+                             ▼
+                    ┌── spawn_blocking task ──┐
+                    │  std::thread::scope    │
+                    │  fork N OS thread:     │
+                    │    thread 0: nonce 0,4,8...
+                    │    thread 1: nonce 1,5,9...
+                    │    thread 2: nonce 2,6,10...
+                    │    thread 3: nonce 3,7,11...
+                    │  saling cancel via    │
+                    │  Arc<AtomicBool>      │
+                    └────────┬─────────────┘
+                             │
+                             ▼ oneshot reply
                   account loop receive (nonce, elapsed_ms)
-                             \u2502
-                             \u25bc
+                             │
+                             ▼
                   POST /mint ke rpow2
 ```
 
 Kenapa 1 job pakai semua N OS thread (bukan 1 thread per job)?
 
 - **Latency wall-clock**: 1 challenge dengan 4 thread = solved dalam waktu/4. 1 challenge dengan 1 thread, sambil 3 challenge lain juga 1 thread = sama-sama waktu/1 dari sudut pandang account, tapi total throughput agregat sama.
-- **Network dominasi**: di rpow2 dengan difficulty ~24 bits, PoW \u00b1 80ms di 4-core, network round-trip \u00b1 200\u2013500ms. Account-loop spend > 80% waktu nunggu network. CPU sebagian besar waktu idle.
+- **Network dominasi**: di rpow2 dengan difficulty ~24 bits, PoW ± 80ms di 4-core, network round-trip ± 200–500ms. Account-loop spend > 80% waktu nunggu network. CPU sebagian besar waktu idle.
 - **Scheduling sederhana**: FIFO queue + 1 dispatcher = trivial. Tidak perlu work-stealing antar-job.
 
-**Konsekuensi**: kalau target_accounts > queue_depth, account loop akan block sampai dispatcher pop next slot. Default queue_depth = max(target_accounts, 8). Dengan 100 akun, queue_depth = 100 \u2014 setiap akun bisa submit tanpa block kecuali ada antrian.
+**Konsekuensi**: kalau target_accounts > queue_depth, account loop akan block sampai dispatcher pop next slot. Default queue_depth = max(target_accounts, 8). Dengan 100 akun, queue_depth = 100 — setiap akun bisa submit tanpa block kecuali ada antrian.
 
 ### Cooperative cancellation
 
@@ -218,7 +218,7 @@ loop {
 }
 ```
 
-Saat 1 thread temu solution, set cancel \u2192 thread lain bail out batch berikutnya. Latency cancel \u00b1 50 \u00b5s pada 80 MH/s.
+Saat 1 thread temu solution, set cancel → thread lain bail out batch berikutnya. Latency cancel ± 50 µs pada 80 MH/s.
 
 ---
 
@@ -226,37 +226,37 @@ Saat 1 thread temu solution, set cancel \u2192 thread lain bail out batch beriku
 
 ```
         register_new_account()
-              \u2502
-              \u25bc
-        allocate_email()  \u2500\u25b6 EmailProvider (catchall/tempmail/gmail_alias)
-              \u2502           generate alamat unik, kalau tempmail bikin mailbox
-              \u25bc
+              │
+              ▼
+        allocate_email()  ─▶ EmailProvider (catchall/tempmail/gmail_alias)
+              │           generate alamat unik, kalau tempmail bikin mailbox
+              ▼
         Rpow2Client::new(api_base, user_agent, no_cookie)
-              \u2502
-              \u25bc
+              │
+              ▼
         POST /auth/request {email}
-              \u2502
-              \u25bc
+              │
+              ▼
         wait_for_verify_link(handle, timeout=120s)
-              \u2502     loop {
-              \u2502       sleep poll_interval_ms;
-              \u2502       check inbox (IMAP/REST);
-              \u2502       kalau ada email To: <email> dengan URL pattern
-              \u2502         https://api.rpow2.com/auth/verify?token=...
-              \u2502         break
-              \u2502     }
-              \u25bc
+              │     loop {
+              │       sleep poll_interval_ms;
+              │       check inbox (IMAP/REST);
+              │       kalau ada email To: <email> dengan URL pattern
+              │         https://api.rpow2.com/auth/verify?token=...
+              │         break
+              │     }
+              ▼
         verify_link(url)
-              \u2502     // pakai one-off client dengan redirect=NONE
-              \u2502     // GET url \u2192 server kirim 302 + Set-Cookie
-              \u2502     // ekstrak rpow_session=...
-              \u25bc
+              │     // pakai one-off client dengan redirect=NONE
+              │     // GET url → server kirim 302 + Set-Cookie
+              │     // ekstrak rpow_session=...
+              ▼
         client.set_session_cookie(cookie)
-              \u2502
-              \u25bc
-        client.me()  \u25b6  capture canonical email + balance awal
-              \u2502
-              \u25bc
+              │
+              ▼
+        client.me()  ▶  capture canonical email + balance awal
+              │
+              ▼
         return AccountRecord { status: Active, cookie, ... }
 ```
 
@@ -278,7 +278,7 @@ async fn refresh_existing_account(cfg, provider, record: &mut AccountRecord) {
 }
 ```
 
-Asumsi: rpow2 itu passwordless \u2014 magic link selalu attach ke email yang sama. Cookie baru = sesi baru, akun tetap.
+Asumsi: rpow2 itu passwordless — magic link selalu attach ke email yang sama. Cookie baru = sesi baru, akun tetap.
 
 ---
 
@@ -286,32 +286,32 @@ Asumsi: rpow2 itu passwordless \u2014 magic link selalu attach ke email yang sam
 
 ```
                   +-----------+
-                  |  Pending  |    \u2190 baru add ke state.json
+                  |  Pending  |    ← baru add ke state.json
                   +-----------+
-                       \u2502 register sukses
-                       \u25bc
+                       │ register sukses
+                       ▼
                   +-----------+
-   refresh OK    |  Active   |  \u2500\u2500\u2500\u25b6 mining loop
-   \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6+-----------+
-   \u2502                  \u2502
-   \u2502                  \u2502 401/403 dari API
-   \u2502                  \u25bc
-   \u2502             +-----------+
-   \u2502             |  Expired  |    \u2190 di-queue untuk refresh
-   \u2502             +-----------+
-   \u2502                  \u2502 refresh failed terus-menerus (manual intervention)
-   \u2502                  \u25bc
-   \u2502             +-----------+
-   \u2502             |   Dead    |
-   \u2502             +-----------+
-   \u2502
-   \u2502   429 berkali-kali lipat
-   \u2514\u2500\u2500\u2500 (otomatis tidak \u2500\u2500\u2500 +-----------+
+   refresh OK    |  Active   |  ───▶ mining loop
+   ┌──────────▶+-----------+
+   │                  │
+   │                  │ 401/403 dari API
+   │                  ▼
+   │             +-----------+
+   │             |  Expired  |    ← di-queue untuk refresh
+   │             +-----------+
+   │                  │ refresh failed terus-menerus (manual intervention)
+   │                  ▼
+   │             +-----------+
+   │             |   Dead    |
+   │             +-----------+
+   │
+   │   429 berkali-kali lipat
+   └─── (otomatis tidak ─── +-----------+
        digunakan saat ini)     |  Banned   |
                                +-----------+
 ```
 
-Mapping kode error \u2192 status:
+Mapping kode error → status:
 
 | Error | Status baru |
 |---|---|
@@ -321,7 +321,7 @@ Mapping kode error \u2192 status:
 | `RateLimited` (429) | tetap `Active`, tapi akun-specific back-off |
 | `Network`, `Api 5xx` | tetap `Active`, retry |
 
-Kalau status `Dead` atau `Banned`, mining loop sleep 60 detik dan loop ulang \u2014 tidak burn CPU. Akun ini hanya bisa dihidupkan dengan edit `state.json` manual.
+Kalau status `Dead` atau `Banned`, mining loop sleep 60 detik dan loop ulang — tidak burn CPU. Akun ini hanya bisa dihidupkan dengan edit `state.json` manual.
 
 ---
 
@@ -348,7 +348,7 @@ Setiap account loop, orchestrator, dan auto-pool publish ke bus. Dashboard task 
 
 ### Critical bug dihindari
 
-`broadcast` tidak replay event ke subscriber yang attach belakangan \u2014 event lost. Solusinya: receiver dibuat di `main.rs` SEBELUM publish event seed (`seed_from_state`), lalu di-pass ke dashboard task yang spawn belakangan:
+`broadcast` tidak replay event ke subscriber yang attach belakangan — event lost. Solusinya: receiver dibuat di `main.rs` SEBELUM publish event seed (`seed_from_state`), lalu di-pass ke dashboard task yang spawn belakangan:
 
 ```rust
 let (bus, dash_rx) = if want_dashboard {
@@ -406,9 +406,9 @@ pub async fn save(&self) -> FarmResult<()> {
 }
 ```
 
-`rename(tmp \u2192 final)` adalah operasi atomic di filesystem POSIX. Crash bisa terjadi:
-- Sebelum rename: tmp ada, final masih versi lama \u2192 OK, restart lihat versi lama.
-- Setelah rename: final = versi baru, tmp ilang \u2192 OK.
+`rename(tmp → final)` adalah operasi atomic di filesystem POSIX. Crash bisa terjadi:
+- Sebelum rename: tmp ada, final masih versi lama → OK, restart lihat versi lama.
+- Setelah rename: final = versi baru, tmp ilang → OK.
 - Saat rename: tidak mungkin, atomic.
 
 ### Trigger save
@@ -439,41 +439,41 @@ Worst-case data loss: 30 detik mining progress. Akun + cookie tidak hilang.
 
 ```
             config.toml                              state.json
-                \u2502                                        \u25b2
-                \u25bc                                        \u2502
-        \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                            atomic save \u2502
-        \u2502   main.rs  \u2502                             every 30s + on event
-        \u2514\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2518                                    \u2502
-             \u2502 spawn                                   \u2502
-             \u25bc                                         \u2502
-       \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510             \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-       \u2502  Orchestrator \u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2502   StateStore   \u2502
-       \u2514\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518             \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-           \u2502 spawn 1 task per Active account                \u25b2
-           \u25bc                                                \u2502
-       \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                              update via
-       \u2502  Account Loop  \u2502                                  \u2502
-       \u2502  (per account) \u2502                              status, balance, last_seen
-       \u2514\u2500\u2500\u2500\u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-            \u2502             \u2502                                                           \u2502
-            \u2502 submit job  \u2502 HTTP POST /challenge,/mint,/me                               \u2502
-            \u25bc             \u25bc                                                           \u2502
-       \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510      \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                                  \u2502
-       \u2502 MiningPool \u2502      \u2502  Rpow2Client  \u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6 api.rpow2.com    publish events
-       \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518      \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                                  \u2502
-            \u25b2                                                                       \u2502
-            \u2502 oneshot reply (nonce, elapsed_ms)                                       \u2502
-            \u2502                                                                       \u25bc
-                                                                              \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-                                                                              \u2502  DashBus    \u2502
-                                                                              \u2502 (broadcast) \u2502
-                                                                              \u2514\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
-                                                                                    \u2502
-                                                                                    \u25bc
-                                                                              \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-                                                                              \u2502 Dashboard   \u2502
-                                                                              \u2502 (ratatui)   \u2502
-                                                                              \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+                │                                        ▲
+                ▼                                        │
+        ┌───────────┐                            atomic save │
+        │   main.rs  │                             every 30s + on event
+        └────┬──────┘                                    │
+             │ spawn                                   │
+             ▼                                         │
+       ┌──────────────┐             ┌────────────────┐
+       │  Orchestrator │───────────▶│   StateStore   │
+       └───┬───────────┘             └────────────────┘
+           │ spawn 1 task per Active account                ▲
+           ▼                                                │
+       ┌────────────────┐                              update via
+       │  Account Loop  │                                  │
+       │  (per account) │                              status, balance, last_seen
+       └───│─────────────│─────────────────────────────────────┐
+            │             │                                                           │
+            │ submit job  │ HTTP POST /challenge,/mint,/me                               │
+            ▼             ▼                                                           │
+       ┌────────────┐      ┌───────────────┐                                  │
+       │ MiningPool │      │  Rpow2Client  │────────▶ api.rpow2.com    publish events
+       └────────────┘      └───────────────┘                                  │
+            ▲                                                                       │
+            │ oneshot reply (nonce, elapsed_ms)                                       │
+            │                                                                       ▼
+                                                                              ┌──────────────┐
+                                                                              │  DashBus    │
+                                                                              │ (broadcast) │
+                                                                              └─────┬────────┘
+                                                                                    │
+                                                                                    ▼
+                                                                              ┌──────────────┐
+                                                                              │ Dashboard   │
+                                                                              │ (ratatui)   │
+                                                                              └──────────────┘
 ```
 
 ---
@@ -484,20 +484,20 @@ Worst-case data loss: 30 detik mining progress. Akun + cookie tidak hilang.
 
 | Bahasa | SHA-256 single-thread (32-byte) | Network/HTTP | Concurrency |
 |---|---|---|---|
-| **Rust + sha2 asm** | **80\u2013120 MH/s** | reqwest top-tier, http2 | tokio async/await |
-| C + OpenSSL EVP | 80\u2013120 MH/s | libcurl, manual buffer mgmt | pthread + manual select |
-| Go + crypto/sha256 | 70\u2013100 MH/s | net/http standard library | goroutine ergonomic |
-| Hand-tuned 4\u00d7 SIMD AVX2 | 320\u2013400 MH/s | n/a | n/a |
+| **Rust + sha2 asm** | **80–120 MH/s** | reqwest top-tier, http2 | tokio async/await |
+| C + OpenSSL EVP | 80–120 MH/s | libcurl, manual buffer mgmt | pthread + manual select |
+| Go + crypto/sha256 | 70–100 MH/s | net/http standard library | goroutine ergonomic |
+| Hand-tuned 4× SIMD AVX2 | 320–400 MH/s | n/a | n/a |
 
 Rust = sama cepat dengan C untuk hashing, tapi:
-1. Memory-safe \u2014 no segfault, no UB.
+1. Memory-safe — no segfault, no UB.
 2. Async/await ergonomic untuk multi-account I/O.
 3. Cargo + serde + thiserror = ekosistem dewasa.
 4. `sha2 = "asm"` enable SHA-NI otomatis tanpa compile flag tambahan.
 
 C lebih ribet untuk gain 0%. Go 15% lebih lambat, tapi setup lebih simple kalau kamu udah familiar.
 
-Kalau bottleneck-nya CPU (yang TIDAK terjadi di rpow2 saat ini), kita bisa swap `mine_range` ke implementasi 4\u00d7-stream SIMD untuk 4\u00d7 throughput. Architecture mining pool sengaja didesain pluggable.
+Kalau bottleneck-nya CPU (yang TIDAK terjadi di rpow2 saat ini), kita bisa swap `mine_range` ke implementasi 4×-stream SIMD untuk 4× throughput. Architecture mining pool sengaja didesain pluggable.
 
 ---
 
@@ -525,13 +525,13 @@ Con: dynamic dispatch via vtable (~1ns overhead per call), tidak bisa inline. Ne
 
 Pro: human-readable, gampang manual edit, no schema migration.
 
-Con: full rewrite tiap save (atomic). At 1000 accounts, save ~100KB \u2014 negligible. Beyond 10k akun, mungkin pertimbangkan SQLite.
+Con: full rewrite tiap save (atomic). At 1000 accounts, save ~100KB — negligible. Beyond 10k akun, mungkin pertimbangkan SQLite.
 
 ### 5. 1 challenge sekaligus di mining pool (bukan paralel queue)
 
-Pro: scheduling trivial (FIFO), per-challenge wall-time minimal (\u22484 ngacir bareng).
+Pro: scheduling trivial (FIFO), per-challenge wall-time minimal (≈4 ngacir bareng).
 
-Con: account loop bisa block kalau queue penuh. Kompensasi: queue_depth = max(target_accounts, 8) \u2014 cukup besar.
+Con: account loop bisa block kalau queue penuh. Kompensasi: queue_depth = max(target_accounts, 8) — cukup besar.
 
 ### 6. ReqWest dengan rustls (bukan native-tls)
 
@@ -553,7 +553,7 @@ Con: native-tls support OS trust store dan SNI features yang reqwest+rustls tida
 ### Add proxy support
 
 1. Tambah field `[proxy]` di `Config`.
-2. Modifikasi `Rpow2Client::new` accept `proxy: Option<String>` \u2014 pass ke `reqwest::Client::builder().proxy()`.
+2. Modifikasi `Rpow2Client::new` accept `proxy: Option<String>` — pass ke `reqwest::Client::builder().proxy()`.
 3. Per-account proxy stickiness: simpan proxy URL di `AccountRecord`.
 
 ### Add multi-master auto-pool
@@ -572,12 +572,12 @@ Con: native-tls support OS trust store dan SNI features yang reqwest+rustls tida
 
 ## Kalau mau dive deeper
 
-Source code dokumentasi diri sendiri \u2014 setiap modul punya doc-comment header yang bahas tanggung jawab + decision rationale. Mulai dari:
+Source code dokumentasi diri sendiri — setiap modul punya doc-comment header yang bahas tanggung jawab + decision rationale. Mulai dari:
 
-1. `src/lib.rs` \u2014 daftar modul.
-2. `src/orchestrator.rs` \u2014 entry orchestrasi utama.
-3. `src/miner/scheduler.rs` \u2014 mining pool internals.
-4. `src/auth/mod.rs` \u2014 register flow.
+1. `src/lib.rs` — daftar modul.
+2. `src/orchestrator.rs` — entry orchestrasi utama.
+3. `src/miner/scheduler.rs` — mining pool internals.
+4. `src/auth/mod.rs` — register flow.
 
 Generate HTML docs dengan:
 
@@ -585,4 +585,4 @@ Generate HTML docs dengan:
 cargo doc --release --no-deps --open
 ```
 
-Buka di browser local \u2014 navigasi visual lebih enak dari baca raw.
+Buka di browser local — navigasi visual lebih enak dari baca raw.

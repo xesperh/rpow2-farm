@@ -14,8 +14,8 @@
 //!
 //! `sha2 = "0.10"` with `features = ["asm"]` automatically uses the
 //! Intel/AMD SHA-NI instructions on x86_64 CPUs that support them
-//! (Zen 4 \u2014 your EPYC 9354P \u2014 ships SHA-NI). Single-thread throughput
-//! for 32-byte inputs is ~80\u2013120 MH/s.
+//! (Zen 4 — your EPYC 9354P — ships SHA-NI). Single-thread throughput
+//! for 32-byte inputs is ~80–120 MH/s.
 
 use sha2::{Digest, Sha256};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -54,14 +54,14 @@ pub fn hex_to_bytes(hex: &str) -> Option<Vec<u8>> {
 ///
 /// - `prefix`: hex-decoded nonce_prefix bytes from the server.
 /// - `difficulty`: minimum trailing-zero-bits required.
-/// - `start`, `step`: this thread visits nonces start, start+step, start+2*step, \u2026
+/// - `start`, `step`: this thread visits nonces start, start+step, start+2*step, …
 ///   so multiple threads with different `start` values can split the search space.
 /// - `cancel`: cooperative cancellation flag. Checked every batch.
 ///
 /// Returns `Some(nonce)` if found by THIS thread, `None` if cancelled.
 ///
 /// `batch_size` controls how often we check the cancel flag. 4096 is a
-/// reasonable trade-off (~50 \u00b5s of work between checks at 80 MH/s).
+/// reasonable trade-off (~50 µs of work between checks at 80 MH/s).
 pub fn mine_range(
     prefix: &[u8],
     difficulty: u32,
@@ -78,7 +78,7 @@ pub fn mine_range(
         if cancel.load(Ordering::Relaxed) {
             return None;
         }
-        // Inner tight loop \u2014 no atomic-load overhead per hash.
+        // Inner tight loop — no atomic-load overhead per hash.
         for _ in 0..batch_size {
             buf[prefix.len()..].copy_from_slice(&nonce.to_le_bytes());
             let hash = Sha256::digest(&buf);
@@ -129,15 +129,15 @@ mod tests {
 
     #[test]
     fn trailing_zero_bits_basic() {
-        // Last byte 0xFF \u2192 0 trailing zeros.
+        // Last byte 0xFF → 0 trailing zeros.
         assert_eq!(trailing_zero_bits(&[0xff]), 0);
-        // Last byte 0x80 \u2192 7 trailing zeros (binary 1000_0000).
+        // Last byte 0x80 → 7 trailing zeros (binary 1000_0000).
         assert_eq!(trailing_zero_bits(&[0x80]), 7);
-        // Last byte 0x00 \u2192 8 trailing zeros plus whatever the previous byte adds.
+        // Last byte 0x00 → 8 trailing zeros plus whatever the previous byte adds.
         assert_eq!(trailing_zero_bits(&[0xff, 0x00]), 8);
-        // All zeros \u2192 8 * len.
+        // All zeros → 8 * len.
         assert_eq!(trailing_zero_bits(&[0x00, 0x00, 0x00]), 24);
-        // Empty slice \u2192 0.
+        // Empty slice → 0.
         assert_eq!(trailing_zero_bits(&[]), 0);
     }
 

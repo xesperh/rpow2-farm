@@ -1,4 +1,4 @@
-//! `rpow2-farm` \u2014 multi-account miner for rpow2.com with auto-registration,
+//! `rpow2-farm` — multi-account miner for rpow2.com with auto-registration,
 //! email verification, mining pool, auto-pool, and TUI dashboard.
 //!
 //! This binary is a thin CLI shell over the `rpow2_farm` library crate

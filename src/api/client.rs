@@ -127,7 +127,7 @@ impl Rpow2Client {
         let resp = self.call(method, path, body).await?;
         let status = resp.status();
         if status == StatusCode::NO_CONTENT {
-            // Empty body \u2014 try to deserialise from `null`. Caller decides.
+            // Empty body — try to deserialise from `null`. Caller decides.
             return serde_json::from_str("null").map_err(FarmError::Json);
         }
         let bytes = resp.bytes().await?;

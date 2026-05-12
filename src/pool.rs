@@ -9,14 +9,14 @@
 //! - The amount sent is `balance - keep_balance` (clamped to 0).
 //!
 //! Edge cases handled:
-//! - `master_email` is one of the bot's own accounts \u2192 still works,
+//! - `master_email` is one of the bot's own accounts → still works,
 //!   server doesn't care.
-//! - `RATE_LIMITED` from /send \u2192 caller backs off without crashing.
+//! - `RATE_LIMITED` from /send → caller backs off without crashing.
 //! - Idempotency key is a fresh UUID per attempt; if the request times
 //!   out and we retry, the server should return 200 with the original
 //!   transfer_id (the rpow2 SPA passes `crypto.randomUUID()` per click,
 //!   so the server presumably indexes idempotency-key against the
-//!   sender_id+key tuple \u2014 retries with the same key are deduped).
+//!   sender_id+key tuple — retries with the same key are deduped).
 
 use std::time::Duration;
 
@@ -55,7 +55,7 @@ pub async fn maybe_pool(
         return Ok(());
     }
 
-    // Stagger \u00b1 jitter_secs/2 around 0 to avoid lockstep when many accounts cross
+    // Stagger ± jitter_secs/2 around 0 to avoid lockstep when many accounts cross
     // threshold at once.
     if cfg.send_jitter_secs > 0 {
         let jitter_ms: u64 = rand::thread_rng().gen_range(0..=cfg.send_jitter_secs * 1000);

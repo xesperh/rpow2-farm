@@ -127,7 +127,7 @@ async fn register_inner(
                         canonical = %e,
                         "rpow2 returned different email after verify (likely +alias stripped)"
                     );
-                    // Keep the canonical \u2014 that's what the server uses.
+                    // Keep the canonical — that's what the server uses.
                     record.email = e;
                 }
             }

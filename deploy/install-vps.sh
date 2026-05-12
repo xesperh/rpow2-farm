@@ -77,10 +77,10 @@ log "Hashrate benchmark"
 
 cat <<EOF
 
-\u2728  rpow2-farm built at ${INSTALL_DIR}/target/release/rpow2-farm
+✨  rpow2-farm built at ${INSTALL_DIR}/target/release/rpow2-farm
 
 Next steps:
-  1) Edit ${INSTALL_DIR}/config.toml \u2014 fill in [email] backend.
+  1) Edit ${INSTALL_DIR}/config.toml — fill in [email] backend.
   2) Test foreground:
        cd ${INSTALL_DIR}
        ./target/release/rpow2-farm

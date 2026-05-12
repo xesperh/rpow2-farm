@@ -143,7 +143,7 @@ impl StateFile {
 ///
 /// All reads/writes go through an `Arc<RwLock<StateFile>>` so the
 /// orchestrator can hand `clone()` of this handle to every account
-/// task. Persistence is opt-in via `save()` \u2014 callers should save
+/// task. Persistence is opt-in via `save()` — callers should save
 /// after every state-mutating operation.
 #[derive(Clone)]
 pub struct StateStore {

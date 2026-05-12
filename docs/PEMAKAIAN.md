@@ -150,10 +150,10 @@ Layout 4-bagian dari atas ke bawah:
 ### 1. Header (4 baris)
 
 ```text
-\u250c rpow2-farm v0.2.0 \u2014 uptime 02h14m \u2500\u2510
-\u2502 ACTIVE   47  PENDING  1 EXPIRED  2 DEAD  0
-\u2502 MINTS  1284  BALANCE 1284 RATE 12.4 mints/min
-\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+┌ rpow2-farm v0.2.0 — uptime 02h14m ─┐
+│ ACTIVE   47  PENDING  1 EXPIRED  2 DEAD  0
+│ MINTS  1284  BALANCE 1284 RATE 12.4 mints/min
+└────────────────────────────────────────────┘
 ```
 
 | Field | Arti |
@@ -169,16 +169,16 @@ Layout 4-bagian dari atas ke bawah:
 ### 2. Tabel akun (mengisi sisa layar atas)
 
 ```text
-\u250c Accounts (50) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-\u2502 EMAIL                STATUS BAL MINTED LAST MINT ERR \u2502
-\u2502 a8j2x9...@dom.click  ACTIVE  12     12     2s ago   - \u2502
-\u2502 b7k1p3...@dom.click  ACTIVE   7      7     5s ago   - \u2502
-\u2502 c1d2e3...@dom.click  EXPIRED  3      3   45m ago 401 \u2502
-\u2502 ...                                                  \u2502
-\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+┌ Accounts (50) ───────────────────┐
+│ EMAIL                STATUS BAL MINTED LAST MINT ERR │
+│ a8j2x9...@dom.click  ACTIVE  12     12     2s ago   - │
+│ b7k1p3...@dom.click  ACTIVE   7      7     5s ago   - │
+│ c1d2e3...@dom.click  EXPIRED  3      3   45m ago 401 │
+│ ...                                                  │
+└────────────────────────────────────────────────────────────┘
 ```
 
-Sorted by `MINTED` desc, lalu alphabetical email. Kalau total akun > tinggi terminal, sebagian tidak terlihat (scroll TUI belum di-implement \u2014 v2).
+Sorted by `MINTED` desc, lalu alphabetical email. Kalau total akun > tinggi terminal, sebagian tidak terlihat (scroll TUI belum di-implement — v2).
 
 | Kolom | Arti |
 |---|---|
@@ -192,12 +192,12 @@ Sorted by `MINTED` desc, lalu alphabetical email. Kalau total akun > tinggi term
 ### 3. Log scrollback (8 baris fixed)
 
 ```text
-\u250c Log \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
-\u2502 21:04:32 INFO  registered: dddd@dom.click  \u2502
-\u2502 21:04:35 INFO  aaaa@... mint nonce=12345    \u2502
-\u2502 21:05:12 WARN  bbbb@... rate-limited        \u2502
-\u2502 21:06:01 ERROR cccc@... cookie expired      \u2502
-\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+┌ Log ───────────────────────────┐
+│ 21:04:32 INFO  registered: dddd@dom.click  │
+│ 21:04:35 INFO  aaaa@... mint nonce=12345    │
+│ 21:05:12 WARN  bbbb@... rate-limited        │
+│ 21:06:01 ERROR cccc@... cookie expired      │
+└────────────────────────────────────────────────────────────┘
 ```
 
 Last 200 events di-buffer in-memory. Untuk full history pakai `logs/farm.log`.
@@ -274,7 +274,7 @@ Kamu bisa edit `state.json` saat farm OFF:
 - **`session_cookie`**: paste cookie dari browser kalau mau import akun manual yang udah register pakai email asli kamu.
 - Tambah entry baru dengan `status: "active"` + cookie + email + user_agent untuk import bulk.
 
-JANGAN edit saat farm jalan \u2014 file akan di-overwrite tiap 30 detik dan saat shutdown, perubahan kamu hilang.
+JANGAN edit saat farm jalan — file akan di-overwrite tiap 30 detik dan saat shutdown, perubahan kamu hilang.
 
 ---
 
@@ -314,7 +314,7 @@ sudo tee /etc/logrotate.d/rpow2-farm <<'EOF'
 EOF
 ```
 
-`copytruncate` penting karena bot keep file handle terbuka \u2014 tanpa ini, after rotate, log baru masuk ke file lama.
+`copytruncate` penting karena bot keep file handle terbuka — tanpa ini, after rotate, log baru masuk ke file lama.
 
 Test:
 
@@ -331,20 +331,20 @@ Untuk VPS AMD EPYC 9354P 4-vCPU, 15 GB RAM (spec kamu):
 
 | `target_accounts` | CPU usage | RAM | Bottleneck | Risk IP-ban |
 |---|---|---|---|---|
-| 10\u201320 | < 3% | \u00b1 50 MB | Server per-account rate-limit | sangat rendah |
-| 30\u201360 | 3\u20138% | \u00b1 100 MB | Server per-account rate-limit | rendah |
-| **80\u2013150** | **5\u201315%** | **\u00b1 200 MB** | **Network round-trip** | **medium** |
-| 200\u2013300 | 10\u201320% | \u00b1 350 MB | Per-IP rate-limit + pattern detection | tinggi (tanpa proxy) |
-| 400+ | 20\u201340% | \u00b1 500 MB | Per-IP cap | sangat tinggi \u2014 wajib proxy |
+| 10–20 | < 3% | ± 50 MB | Server per-account rate-limit | sangat rendah |
+| 30–60 | 3–8% | ± 100 MB | Server per-account rate-limit | rendah |
+| **80–150** | **5–15%** | **± 200 MB** | **Network round-trip** | **medium** |
+| 200–300 | 10–20% | ± 350 MB | Per-IP rate-limit + pattern detection | tinggi (tanpa proxy) |
+| 400+ | 20–40% | ± 500 MB | Per-IP cap | sangat tinggi — wajib proxy |
 
-**Sweet spot untuk single VPS tanpa proxy: 80\u2013150 akun**.
+**Sweet spot untuk single VPS tanpa proxy: 80–150 akun**.
 
 Asumsi:
 
-- Mining cycle (challenge \u2192 PoW \u2192 mint): \u00b1 1\u20131.5 detik per akun.
-- Per-akun throughput: \u00b1 0.5\u20131 mint/menit.
-- 100 akun \u2192 50\u2013100 mints/menit aggregate.
-- 4 core mining 100% paralel pakai semua waktu compute = \u00b1 20\u201380 ms per challenge (PoW di rpow2 ringan).
+- Mining cycle (challenge → PoW → mint): ± 1–1.5 detik per akun.
+- Per-akun throughput: ± 0.5–1 mint/menit.
+- 100 akun → 50–100 mints/menit aggregate.
+- 4 core mining 100% paralel pakai semua waktu compute = ± 20–80 ms per challenge (PoW di rpow2 ringan).
 
 ### Cek bottleneck real-time
 
@@ -378,7 +378,7 @@ sleep_jitter_ms     = 1000
 
 Tujuan: konfirmasi pipeline jalan. Cek 5 akun mining 1 jam tanpa error 401/429.
 
-### Hari 2\u20133: 30 akun
+### Hari 2–3: 30 akun
 
 ```toml
 target_accounts = 30
@@ -389,7 +389,7 @@ sleep_jitter_ms     = 750
 
 Watch error pattern di log. Kalau > 5% rate kena 429, naikkan pacing.
 
-### Minggu 1\u20132: 100 akun
+### Minggu 1–2: 100 akun
 
 ```toml
 target_accounts = 100
@@ -398,9 +398,9 @@ sleep_after_mint_ms = 1000
 sleep_jitter_ms     = 500
 ```
 
-Sweet spot untuk VPS tunggal. Monitor `RATE` di dashboard \u2014 idealnya stabil 50\u2013100 mints/menit.
+Sweet spot untuk VPS tunggal. Monitor `RATE` di dashboard — idealnya stabil 50–100 mints/menit.
 
-### Minggu 3+: 200\u2013300 akun (kalau IP belum ke-flag)
+### Minggu 3+: 200–300 akun (kalau IP belum ke-flag)
 
 ```toml
 target_accounts = 250
@@ -410,7 +410,7 @@ sleep_jitter_ms     = 400
 sleep_on_rate_limit_ms = 60000
 ```
 
-Risk pattern detection naik di sini. Kalau banyak akun masuk EXPIRED tanpa pola jelas \u2192 IP udah ke-soft-ban. Stop, ganti VPS atau pakai proxy.
+Risk pattern detection naik di sini. Kalau banyak akun masuk EXPIRED tanpa pola jelas → IP udah ke-soft-ban. Stop, ganti VPS atau pakai proxy.
 
 ---
 
@@ -452,13 +452,13 @@ sudo systemctl start rpow2-farm
 
 ### Increase target_accounts mid-run
 
-1. Edit `config.toml` \u2192 `target_accounts = 150`.
-2. Restart bot. Bot lihat state.json punya 100 \u2192 register 50 baru \u2192 lanjut mining 150 akun.
+1. Edit `config.toml` → `target_accounts = 150`.
+2. Restart bot. Bot lihat state.json punya 100 → register 50 baru → lanjut mining 150 akun.
 
 ### Decrease target_accounts
 
-1. Edit `config.toml` \u2192 `target_accounts = 50`.
-2. Restart bot. Bot TIDAK delete akun \u2014 cuma stop register baru. 100 akun lama tetap mining.
+1. Edit `config.toml` → `target_accounts = 50`.
+2. Restart bot. Bot TIDAK delete akun — cuma stop register baru. 100 akun lama tetap mining.
 
    Untuk benar-benar buang akun, edit state.json manual: hapus entry, atau set `status: "dead"`.
 
@@ -468,9 +468,9 @@ sudo systemctl start rpow2-farm
 
 ### Yang harus di-backup
 
-- **`config.toml`** \u2014 settings + email backend creds. Sensitif (IMAP password). Jangan upload ke git public!
-- **`state.json`** \u2014 cookie sesi semua akun. Kalau ilang, harus register ulang dari nol.
-- **`logs/`** \u2014 opsional, untuk forensic.
+- **`config.toml`** — settings + email backend creds. Sensitif (IMAP password). Jangan upload ke git public!
+- **`state.json`** — cookie sesi semua akun. Kalau ilang, harus register ulang dari nol.
+- **`logs/`** — opsional, untuk forensic.
 
 ### Backup script harian
 
@@ -514,11 +514,11 @@ sudo systemctl start rpow2-farm
 4. Edit `config.toml` kalau ada path berbeda.
 5. Start farm.
 
-   Akun lama dengan cookie valid akan lanjut mining dari VPS baru. **Tapi awas**: mining dari IP berbeda pakai cookie yang sama \u2014 server bisa flag pattern ini sebagai session-hijack. Untuk safer, set semua status ke `"expired"` dulu di state.json supaya bot trigger refresh dengan magic link baru dari IP baru.
+   Akun lama dengan cookie valid akan lanjut mining dari VPS baru. **Tapi awas**: mining dari IP berbeda pakai cookie yang sama — server bisa flag pattern ini sebagai session-hijack. Untuk safer, set semua status ke `"expired"` dulu di state.json supaya bot trigger refresh dengan magic link baru dari IP baru.
 
 ---
 
 ## Lanjut
 
-- **[`FAQ.md`](FAQ.md)** \u2014 kalau ada error / hal aneh.
-- **[`ARSITEKTUR.md`](ARSITEKTUR.md)** \u2014 mau paham cara kerja internalnya.
+- **[`FAQ.md`](FAQ.md)** — kalau ada error / hal aneh.
+- **[`ARSITEKTUR.md`](ARSITEKTUR.md)** — mau paham cara kerja internalnya.

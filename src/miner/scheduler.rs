@@ -6,7 +6,7 @@
 //!                    +-----------------------+
 //!  account A loop ---|                       |
 //!  account B loop ---|  std::sync::mpsc      |---+
-//!  ...               |  job_tx \u2192 job_rx     |   |
+//!  ...               |  job_tx → job_rx     |   |
 //!  account Z loop ---|                       |   |
 //!                    +-----------------------+   v
 //!                                       +----------+
@@ -20,7 +20,7 @@
 //! - Each `mine_range` call uses ALL N workers in parallel via thread::scope.
 //!   This is the same wall-clock latency as splitting workers across jobs,
 //!   but vastly simpler scheduling (FIFO queue, no work-stealing).
-//! - rpow2 difficulty is small (~24 bits) so 4 cores solve in ~20\u201380 ms.
+//! - rpow2 difficulty is small (~24 bits) so 4 cores solve in ~20–80 ms.
 //!   Network round-trip dominates wall time, so accounts spend >90% of
 //!   their loop blocked on HTTP not waiting for the pool.
 //! - For 100 accounts the queue stays mostly empty; >300 accounts you'd

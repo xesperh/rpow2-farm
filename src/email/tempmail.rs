@@ -1,15 +1,15 @@
 //! Disposable mailbox via mail.tm REST API.
 //!
 //! mail.tm flow:
-//! 1. `GET /domains` \u2192 list of currently-active disposable domains.
-//! 2. `POST /accounts` `{address, password}` \u2192 create a mailbox. Returns
+//! 1. `GET /domains` → list of currently-active disposable domains.
+//! 2. `POST /accounts` `{address, password}` → create a mailbox. Returns
 //!    `{id, address, ...}`.
-//! 3. `POST /token` `{address, password}` \u2192 returns `{token: "JWT"}` used
+//! 3. `POST /token` `{address, password}` → returns `{token: "JWT"}` used
 //!    in subsequent requests as `Authorization: Bearer JWT`.
-//! 4. `GET /messages?page=1` \u2192 returns `{ "hydra:member": [...] }` listing
+//! 4. `GET /messages?page=1` → returns `{ "hydra:member": [...] }` listing
 //!    inbox. We poll this until our verify email arrives.
-//! 5. `GET /messages/{id}` \u2192 full message with `text` + `html` + `from` etc.
-//! 6. `DELETE /accounts/{id}` \u2192 cleanup (auth required).
+//! 5. `GET /messages/{id}` → full message with `text` + `html` + `from` etc.
+//! 6. `DELETE /accounts/{id}` → cleanup (auth required).
 //!
 //! NOTE: mail.tm has a soft rate-limit (~8 req/s/IP). At >50 concurrent
 //! registrations you'll hit it. Stagger your account allocations.
@@ -237,7 +237,7 @@ impl EmailProvider for TempmailProvider {
             .sample_string(&mut rand::thread_rng(), 14)
             .to_lowercase();
         let address = format!("{local}@{domain}");
-        // Random 24-char password (mail.tm requires \u22658 chars).
+        // Random 24-char password (mail.tm requires ≥8 chars).
         let password = Alphanumeric.sample_string(&mut rand::thread_rng(), 24);
 
         let id = self.create_account(&address, &password).await?;

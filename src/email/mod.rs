@@ -6,7 +6,7 @@
 //! - [`tempmail`]: disposable mailbox via mail.tm REST API. Zero-setup
 //!   but rpow2 may block disposable domains.
 //! - [`gmail_alias`]: single Gmail with `+` plus-alias (`you+acc1@gmail.com`).
-//!   Risky \u2014 rpow2 might canonicalise away the alias and detect duplicates.
+//!   Risky — rpow2 might canonicalise away the alias and detect duplicates.
 //!
 //! All implement the [`EmailProvider`] trait, so the orchestrator only
 //! cares about: "give me an email address" and "wait for the verify link".

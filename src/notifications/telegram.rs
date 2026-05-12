@@ -20,7 +20,7 @@
 //!
 //! - **Min gap** between sends: `min_send_interval_ms` (default 1100ms).
 //! - **Dedup**: byte-identical message bodies within `dedup_window_secs`
-//!   (default 60s) are silently dropped \u2014 catches identical "Active"
+//!   (default 60s) are silently dropped — catches identical "Active"
 //!   floods during recovery bursts.
 //! - **429 backoff**: on a `Too Many Requests` response, `retry_after` is
 //!   parsed and honoured for all subsequent sends.
@@ -112,7 +112,7 @@ fn parse_retry_after(body: &str) -> u64 {
 }
 
 /// Throttled, deduplicated send. This is the only entry point that
-/// should be used to write to Telegram \u2014 it enforces:
+/// should be used to write to Telegram — it enforces:
 ///
 /// 1. A minimum gap between consecutive sends (`min_send_interval_ms`).
 /// 2. Skipping a body that was already sent in the last
@@ -507,7 +507,7 @@ pub async fn run_notifier(
                                     }
                                 }
                             } else if bits > cfg.difficulty_alert_threshold {
-                                // Above threshold \u2014 clear last alert state so a
+                                // Above threshold — clear last alert state so a
                                 // subsequent drop will alert again.
                                 last_alert_bits = None;
                             }

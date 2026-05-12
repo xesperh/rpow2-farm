@@ -94,11 +94,11 @@ pub async fn run_health_monitor(
                             }
                             last_alert = None;
                         } else if was_unknown {
-                            // First probe after start \u2014 one info line so the
+                            // First probe after start — one info line so the
                             // operator sees the monitor is alive.
                             info!(provider = provider.name(), "imap health ok (first probe)");
                         } else {
-                            // Steady-state probe \u2014 keep the log quiet.
+                            // Steady-state probe — keep the log quiet.
                             tracing::debug!(provider = provider.name(), "imap health ok");
                         }
                     }
