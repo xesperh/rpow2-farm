@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>rpow2 farm \u2014 monitor</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #161922;
+    --panel-2: #1d2230;
+    --border: #2a3140;
+    --fg: #e6e9ef;
+    --fg-dim: #8a93a6;
+    --accent: #4fd1c5;
+    --green: #4ade80;
+    --yellow: #f5c451;
+    --red: #f06262;
+    --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.45 ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 18px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  header .subtitle { color: var(--fg-dim); font-size: 12px; }
+  header .api-status {
+    margin-left: auto;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+  }
+  header .api-status.ok { color: var(--green); border-color: rgba(74,222,128,0.4); }
+  header .api-status.warn { color: var(--yellow); border-color: rgba(245,196,81,0.4); }
+  header .api-status.bad { color: var(--red); border-color: rgba(240,98,98,0.4); }
+
+  main {
+    padding: 18px 24px 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .card .value {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .card .sub {
+    font-size: 11px;
+    color: var(--fg-dim);
+    margin-top: 4px;
+  }
+  .card .value.green { color: var(--green); }
+  .card .value.yellow { color: var(--yellow); }
+  .card .value.red { color: var(--red); }
+  .card .value.blue { color: var(--blue); }
+  .card .value.accent { color: var(--accent); }
+
+  section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 18px;
+  }
+  section h2 {
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--fg-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  section h2 .badge {
+    background: var(--panel-2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--fg);
+    font-weight: 400;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table th, table td {
+    padding: 7px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  table th {
+    font-weight: 500;
+    color: var(--fg-dim);
+    background: var(--panel-2);
+    position: sticky;
+    top: 0;
+  }
+  table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table td.dim { color: var(--fg-dim); }
+  table td.email { font-size: 11.5px; color: var(--fg-dim); }
+  table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .status { font-weight: 500; }
+  .status.Active { color: var(--green); }
+  .status.Pending { color: var(--yellow); }
+  .status.Expired { color: var(--yellow); opacity: 0.7; }
+  .status.Banned, .status.Dead { color: var(--red); }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+  .tabs button {
+    background: transparent;
+    color: var(--fg-dim);
+    border: none;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs button.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tabs button:hover { color: var(--fg); }
+
+  .scroll { max-height: 480px; overflow: auto; }
+
+  .log-line {
+    font-size: 12px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .log-line .ts { color: var(--fg-dim); flex-shrink: 0; }
+  .log-line .lv { width: 50px; flex-shrink: 0; font-weight: 500; }
+  .log-line .lv.Info { color: var(--blue); }
+  .log-line .lv.Warn { color: var(--yellow); }
+  .log-line .lv.Error { color: var(--red); }
+  .log-line .msg { flex: 1; color: var(--fg); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+  }
+  .pill.green { color: var(--green); border-color: rgba(74,222,128,0.4); }
+  .pill.yellow { color: var(--yellow); border-color: rgba(245,196,81,0.4); }
+  .pill.red { color: var(--red); border-color: rgba(240,98,98,0.4); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+  }
+  .controls label { color: var(--fg-dim); font-size: 11px; }
+  .controls select, .controls input {
+    background: var(--panel-2);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+
+  footer {
+    padding: 18px 24px;
+    color: var(--fg-dim);
+    font-size: 11px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>rpow2 farm</h1>
+    <span class="subtitle">live monitor</span>
+    <span id="api-status" class="api-status">connecting\u2026</span>
+  </header>
+
+  <main>
+    <div class="grid" id="kpi-grid">
+      <div class="card"><h3>active accounts</h3><div class="value green" id="kpi-active">\u2014</div><div class="sub" id="kpi-active-sub">/ \u2014 target</div></div>
+      <div class="card"><h3>mints / 5min</h3><div class="value accent" id="kpi-mints5">\u2014</div><div class="sub" id="kpi-mints5-sub">\u2014 mints/h projected</div></div>
+      <div class="card"><h3>total balance</h3><div class="value" id="kpi-balance">\u2014</div><div class="sub">RPOW (sum live)</div></div>
+      <div class="card"><h3>total minted</h3><div class="value blue" id="kpi-minted">\u2014</div><div class="sub">RPOW lifetime</div></div>
+      <div class="card"><h3>difficulty</h3><div class="value" id="kpi-diff">\u2014</div><div class="sub" id="kpi-diff-sub">bits</div></div>
+      <div class="card"><h3>est hashrate</h3><div class="value" id="kpi-hashrate">\u2014</div><div class="sub">MH/s aggregate</div></div>
+      <div class="card"><h3>uptime</h3><div class="value" id="kpi-uptime">\u2014</div><div class="sub" id="kpi-started">\u2014</div></div>
+      <div class="card"><h3>503 / 60min</h3><div class="value" id="kpi-overload">\u2014</div><div class="sub" id="kpi-last-overload">\u2014</div></div>
+    </div>
+
+    <section>
+      <h2>
+        last mints
+        <span class="badge" id="mints-count">\u2014</span>
+        <div class="controls">
+          <label>limit</label>
+          <select id="mints-limit">
+            <option>20</option>
+            <option selected>50</option>
+            <option>100</option>
+            <option>200</option>
+          </select>
+        </div>
+      </h2>
+      <div class="scroll">
+        <table id="mints-table">
+          <thead>
+            <tr>
+              <th>time</th>
+              <th>account</th>
+              <th class="num">diff</th>
+              <th class="num">mining</th>
+              <th class="num">balance</th>
+              <th class="num">lifetime</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        accounts
+        <span class="badge" id="accounts-count">\u2014</span>
+        <div class="controls">
+          <label>filter</label>
+          <input id="acct-filter" placeholder="email/status\u2026" />
+          <label>sort</label>
+          <select id="acct-sort">
+            <option value="minted">most minted</option>
+            <option value="balance">balance</option>
+            <option value="recent">most recent mint</option>
+            <option value="email">email</option>
+          </select>
+        </div>
+      </h2>
+      <div class="scroll">
+        <table id="accounts-table">
+          <thead>
+            <tr>
+              <th>email</th>
+              <th>status</th>
+              <th class="num">balance</th>
+              <th class="num">minted</th>
+              <th>last mint</th>
+              <th>last error</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        log
+        <span class="badge" id="log-count">\u2014</span>
+        <div class="controls">
+          <label>level</label>
+          <select id="log-filter">
+            <option value="">all</option>
+            <option value="Info">info</option>
+            <option value="Warn">warn</option>
+            <option value="Error">error</option>
+          </select>
+        </div>
+      </h2>
+      <div class="scroll" id="log-pane"></div>
+    </section>
+  </main>
+
+  <footer>
+    auto-refresh every 3s \u2014 <span id="last-refresh">\u2014</span>
+  </footer>
+
+<script>
+  const TOKEN = new URLSearchParams(location.search).get('token') || '';
+  const HEADERS = TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {};
+
+  const fmtPct = (n, d) => (d > 0 ? Math.round((n / d) * 100) : 0) + '%';
+  const fmtNum = (n) => (n == null ? '\u2014' : n.toLocaleString('en-US'));
+  const fmtFloat = (n, p = 1) => (n == null ? '\u2014' : Number(n).toFixed(p));
+
+  function fmtDuration(secs) {
+    if (secs == null) return '\u2014';
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s}s`;
+  }
+  function fmtRelative(iso) {
+    if (!iso) return '\u2014';
+    const t = new Date(iso).getTime();
+    const diff = Math.max(0, Math.round((Date.now() - t) / 1000));
+    if (diff < 60) return diff + 's ago';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+    return Math.floor(diff / 86400) + 'd ago';
+  }
+  function fmtTime(iso) {
+    if (!iso) return '\u2014';
+    const d = new Date(iso);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  async function fetchJson(path) {
+    const url = new URL(path, location.origin);
+    if (TOKEN) url.searchParams.set('token', TOKEN);
+    const r = await fetch(url, { headers: HEADERS });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.json();
+  }
+
+  function setApiStatus(state, text) {
+    const el = document.getElementById('api-status');
+    el.className = 'api-status ' + state;
+    el.textContent = text;
+  }
+
+  function renderStats(s) {
+    document.getElementById('kpi-active').textContent = s.accounts.active;
+    document.getElementById('kpi-active-sub').textContent =
+      `/ ${s.target_accounts} target \u00b7 ${s.accounts.pending} pending \u00b7 ${s.accounts.expired} expired \u00b7 ${s.accounts.dead} dead`;
+
+    document.getElementById('kpi-mints5').textContent = s.performance.mints_last_5min;
+    const projHr = (s.performance.mints_last_5min / 5) * 60;
+    document.getElementById('kpi-mints5-sub').textContent =
+      `${Math.round(projHr)} mints/h projected \u00b7 ${s.performance.mints_last_60min} last hour`;
+
+    document.getElementById('kpi-balance').textContent = s.balances.total_balance_rpow;
+    document.getElementById('kpi-minted').textContent = s.balances.total_minted_rpow;
+
+    if (s.difficulty.current_bits != null) {
+      document.getElementById('kpi-diff').textContent = s.difficulty.current_bits;
+      const diff = s.difficulty.current_bits;
+      const klass = diff <= 25 ? 'green' : diff <= 30 ? 'accent' : 'yellow';
+      document.getElementById('kpi-diff').className = 'value ' + klass;
+      document.getElementById('kpi-diff-sub').textContent =
+        `bits \u00b7 changed ${fmtRelative(s.difficulty.last_change_at)}`;
+    } else {
+      document.getElementById('kpi-diff').textContent = '\u2014';
+    }
+
+    document.getElementById('kpi-hashrate').textContent = fmtFloat(s.performance.est_hashrate_mhs, 1);
+    document.getElementById('kpi-uptime').textContent = fmtDuration(s.uptime_secs);
+    document.getElementById('kpi-started').textContent = `started ${fmtTime(s.farm_started_at)}`;
+
+    const overload = s.api_health.overload_events_60min;
+    const oEl = document.getElementById('kpi-overload');
+    oEl.textContent = overload;
+    oEl.className = 'value ' + (overload === 0 ? 'green' : overload < 30 ? 'yellow' : 'red');
+    document.getElementById('kpi-last-overload').textContent =
+      s.api_health.last_overload_at ? `last ${fmtRelative(s.api_health.last_overload_at)}` : 'no upstream errors';
+
+    // Header health pill.
+    const lastMintAge = s.performance.last_mint_at
+      ? Math.round((Date.now() - new Date(s.performance.last_mint_at).getTime()) / 1000)
+      : 999999;
+    if (lastMintAge < 60 && overload < 30) setApiStatus('ok', 'mining \u2014 healthy');
+    else if (lastMintAge < 300) setApiStatus('warn', 'mining \u2014 degraded (' + overload + ' overloads/h)');
+    else if (overload > 0) setApiStatus('bad', 'API outage \u2014 retrying');
+    else setApiStatus('warn', 'idle');
+  }
+
+  function renderMints(rows) {
+    const tbody = document.querySelector('#mints-table tbody');
+    tbody.innerHTML = '';
+    document.getElementById('mints-count').textContent = rows.length + ' shown';
+    for (const m of rows) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td class="dim">${fmtTime(m.timestamp)}</td>` +
+        `<td class="email">${m.email}</td>` +
+        `<td class="num">${m.difficulty_bits}</td>` +
+        `<td class="num">${(m.elapsed_ms / 1000).toFixed(2)}s</td>` +
+        `<td class="num">${m.balance_after_rpow}</td>` +
+        `<td class="num">${m.minted_total_rpow}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderAccounts(rows) {
+    const tbody = document.querySelector('#accounts-table tbody');
+    tbody.innerHTML = '';
+    const filter = document.getElementById('acct-filter').value.toLowerCase();
+    const sort = document.getElementById('acct-sort').value;
+    let view = rows.filter(r =>
+      !filter ||
+      r.email.toLowerCase().includes(filter) ||
+      r.status.toLowerCase().includes(filter)
+    );
+    view.sort((a, b) => {
+      switch (sort) {
+        case 'balance': return b.balance_base_units - a.balance_base_units;
+        case 'recent':
+          return (new Date(b.last_mint_at || 0).getTime()) -
+                 (new Date(a.last_mint_at || 0).getTime());
+        case 'email': return a.email.localeCompare(b.email);
+        case 'minted':
+        default: return b.minted_total_base_units - a.minted_total_base_units;
+      }
+    });
+    document.getElementById('accounts-count').textContent =
+      `${view.length} / ${rows.length}`;
+    for (const r of view.slice(0, 200)) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td class="email">${r.email}</td>` +
+        `<td><span class="status ${r.status}">${r.status}</span></td>` +
+        `<td class="num">${r.balance_rpow}</td>` +
+        `<td class="num">${r.minted_total_rpow}</td>` +
+        `<td class="dim">${fmtRelative(r.last_mint_at)}</td>` +
+        `<td class="dim" title="${(r.last_error || '').replaceAll('"', '&quot;')}">${
+          r.last_error ? r.last_error.slice(0, 70) : '\u2014'
+        }</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderLog(rows) {
+    const filter = document.getElementById('log-filter').value;
+    const pane = document.getElementById('log-pane');
+    pane.innerHTML = '';
+    let view = filter ? rows.filter(r => r.level === filter) : rows;
+    document.getElementById('log-count').textContent =
+      `${view.length} / ${rows.length}`;
+    for (const l of view) {
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML =
+        `<span class="ts">${fmtTime(l.timestamp)}</span>` +
+        `<span class="lv ${l.level}">${l.level.toUpperCase()}</span>` +
+        `<span class="msg"></span>`;
+      div.querySelector('.msg').textContent = l.message;
+      pane.appendChild(div);
+    }
+  }
+
+  async function tick() {
+    try {
+      const limit = +document.getElementById('mints-limit').value;
+      const [stats, mints, log, accts] = await Promise.all([
+        fetchJson('/api/stats'),
+        fetchJson('/api/mints?n=' + limit),
+        fetchJson('/api/log?n=200'),
+        fetchJson('/api/accounts'),
+      ]);
+      renderStats(stats);
+      renderMints(mints);
+      renderLog(log);
+      renderAccounts(accts);
+      document.getElementById('last-refresh').textContent =
+        'last refresh: ' + new Date().toLocaleTimeString();
+    } catch (e) {
+      setApiStatus('bad', 'panel offline: ' + e.message);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    ['mints-limit', 'log-filter', 'acct-filter', 'acct-sort'].forEach(id => {
+      document.getElementById(id).addEventListener('input', tick);
+      document.getElementById(id).addEventListener('change', tick);
+    });
+    tick();
+    setInterval(tick, 3000);
+  });
+</script>
+</body>
+</html>

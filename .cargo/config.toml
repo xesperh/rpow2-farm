@@ -1,0 +1,5 @@
+[build]
+# Optimize for the host CPU. Activates SHA-NI on Zen 4 / Ice Lake+ and AVX-512
+# where available. Binaries built with this config are NOT portable to older
+# CPUs - rebuild on the target machine.
+rustflags = ["-C", "target-cpu=native"]

@@ -1,0 +1,38 @@
+[Unit]
+Description=rpow2 farm Turnstile solver sidecar (Camoufox)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=farm
+Group=farm
+WorkingDirectory=/home/farm/rpow2-farm/turnstile-solver
+Environment=SOLVER_BIND=127.0.0.1
+Environment=SOLVER_PORT=9191
+Environment=LOG_LEVEL=INFO
+# Camoufox / Playwright cache the downloaded Firefox under $HOME.
+Environment=HOME=/home/farm
+ExecStart=/home/farm/rpow2-farm/turnstile-solver/.venv/bin/python /home/farm/rpow2-farm/turnstile-solver/solver.py
+Restart=on-failure
+RestartSec=5s
+# Give the browser up to 30 s to launch before health-check is expected.
+TimeoutStartSec=60s
+# Prevent resource runaway \u2014 Turnstile solving is short-lived.
+# 2 GB cap is generous; typical usage is 250-400 MB.
+MemoryMax=2G
+CPUQuota=80%
+
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/farm/rpow2-farm/turnstile-solver /home/farm/.cache /home/farm/.local
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

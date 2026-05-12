@@ -1,0 +1,46 @@
+# Rust build artifacts
+/target/
+
+# Runtime state & secrets (NEVER commit)
+/state.json
+/state.json.bak
+/state.json.tmp
+/state.bak_*
+/config.toml
+/config.local.toml
+/secrets.toml
+/cookies.txt
+/accounts.json
+/.env
+/.env.*
+/.envrc
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.bak
+*.tmp
+
+# Logs
+/logs/
+*.log
+
+# Local ops / debug / WIP scripts (often contain hardcoded secrets)
+/scratch/
+
+# Python (turnstile solver)
+**/.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+/turnstile-solver/debug_screenshot.png
+/turnstile-solver/solver_session.log
+/turnstile-solver/solver*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

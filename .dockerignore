@@ -1,0 +1,11 @@
+target/
+state.json
+state.json.bak
+config.toml
+logs/
+.git
+*.log
+.idea
+.vscode
+.envrc
+.env

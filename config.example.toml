@@ -1,0 +1,240 @@
+# ====================================================================
+# rpow2-farm config
+# Copy to config.toml and edit. CLI flags override these.
+# ====================================================================
+
+# How many accounts to keep alive at once. The orchestrator will
+# auto-register up to `target_accounts` if state.json has fewer.
+target_accounts = 50
+
+# Path to JSON file that persists per-account state (cookie, balance, etc.)
+state_path = "state.json"
+
+# How many OS threads dedicated to SHA-256 mining. Default = num_cpus - 1
+# (leave one core for tokio runtime + dashboard). Set to 0 to use all.
+mining_workers = 3
+
+# Per-account loop pacing. Bot will wait this long after each successful
+# mint before requesting the next challenge. Add jitter to avoid lockstep.
+[loop_pacing]
+sleep_after_mint_ms = 500
+sleep_jitter_ms = 250
+sleep_on_error_ms = 5000
+sleep_on_rate_limit_ms = 30000
+# Random delay BEFORE each new account registration starts (after permit
+# acquired). Spreads out 100+ signups so they don't burst in seconds, looks
+# more organic to anti-fraud, reduces risk of rpow2 IP/domain rate-limiting.
+# Set both to 0 to disable. Default: 5..30 seconds.
+register_delay_min_secs = 5
+register_delay_max_secs = 30
+# Wall-clock window over which to ramp-up account-loop spawns on bot start
+# (resume case). Spreads N concurrent /me + /challenge calls over this
+# window so we don't slam Cloudflare on restart. Default 30 s.
+spawn_ramp_window_ms = 30000
+# Interval between periodic replenish cycles (registers new accounts up to
+# target_accounts when short). Default 600 s = 10 min. Min effective: 60 s.
+replenish_interval_secs = 600
+
+# ====================================================================
+# ADAPTIVE GLOBAL THROTTLE (upstream 5xx wave protection)
+# When the rpow2 origin (Cloudflare + nginx) starts rate-limiting our
+# IP it returns 503/502/504 in waves. Continuing to hammer just keeps
+# the IP pinned in the rate-limit window. This block detects high
+# 5xx rates over a sliding window and pauses ALL mining until the
+# window clears. Set enabled = false to keep pre-throttle behaviour.
+# ====================================================================
+[throttle]
+enabled            = true   # master switch; false = pre-throttle behaviour
+window_secs        = 60     # length of sliding window for 5xx ratio
+min_samples        = 20     # min (overload+success) samples before triggering
+trigger_pct        = 0.6    # >=60% 5xx in window = trigger pause
+pause_secs         = 180    # initial pause length on first trigger
+max_pause_secs     = 900    # cap for exponential pause escalation (15 min)
+resume_jitter_secs = 30     # per-account random 0..N s post-pause delay (anti-thundering-herd)
+# Token-bucket steady-state rate limits. Set to match (or stay under)
+# the rpow2 origin's per-IP limits: nginx limit_req_zone is 2 rps for
+# /challenge and /mint with burst 5; Fastify in-app limiter caps /mint
+# at ~10/min/worker (≈0.67 rps with 4 workers). Conservative defaults
+# below leave headroom for retries and clock skew.
+challenge_rps      = 1.5    # outgoing /challenge req/s (nginx allows 2)
+challenge_burst    = 3      # burst tokens for /challenge (nginx allows 5)
+mint_rps           = 0.6    # outgoing /mint req/s (Fastify caps ~0.67)
+mint_burst         = 2      # burst tokens for /mint
+
+# Backoff for transient HTTP errors.
+[retry]
+max_attempts = 5
+initial_backoff_ms = 1000
+max_backoff_ms = 30000
+backoff_multiplier = 2.0
+backoff_jitter = 0.3
+
+# ====================================================================
+# Email backend: pick ONE of [catchall_imap | tempmail | gmail_alias]
+# ====================================================================
+[email]
+provider = "catchall_imap"  # or "tempmail" or "gmail_alias"
+
+# Hard cap on concurrent IMAP login sessions across the whole bot.
+# 1 = strictly serial (safest for Gmail App Passwords \u2014 sustained
+# parallel logins from one account is the #1 trigger of credential
+# revocation). Bump only if you have a self-hosted IMAP that can
+# take more parallelism, or on small farms where serial polling is
+# too slow.
+imap_max_concurrent_logins = 1
+
+# Backend 1: own domain with catch-all forwarder \u2192 IMAP inbox
+# Setup: buy a domain, set MX to Cloudflare Email Routing (free), forward
+# *@yourdomain.com to a Gmail. Enable IMAP + app-password on that Gmail.
+[email.catchall_imap]
+domain        = "yourdomain.com"             # bot generates random local-parts under this
+imap_host     = "imap.gmail.com"
+imap_port     = 993
+imap_username = "your.gmail@gmail.com"
+imap_password = "abcd efgh ijkl mnop"        # Google app-password (NOT your real password)
+mailbox       = "INBOX"
+poll_interval_ms = 5000
+max_wait_secs    = 120
+
+# Backend 2: disposable mail (mail.tm). Zero-setup but rpow2 might block.
+[email.tempmail]
+api_base = "https://api.mail.tm"
+poll_interval_ms = 4000
+max_wait_secs    = 120
+
+# Backend 3: single Gmail with plus-aliases (you+acc1@gmail.com etc.)
+# RISK: Gmail strips the +alias on the canonical address; rpow2 may detect.
+[email.gmail_alias]
+base_email    = "your.gmail@gmail.com"        # gmail mailbox you own
+imap_host     = "imap.gmail.com"
+imap_port     = 993
+imap_username = "your.gmail@gmail.com"
+imap_password = "abcd efgh ijkl mnop"
+mailbox       = "INBOX"
+poll_interval_ms = 5000
+max_wait_secs    = 120
+
+# Background IMAP credential probe. Detects revoked App Passwords /
+# expired tokens before every refresh silently fails. On Ok\u2192Broken
+# transition (or while broken longer than alert_cooldown_secs) sends
+# a Telegram alert if [notifications.telegram] is configured.
+# No-op for the tempmail backend.
+[email.health_check]
+enabled              = true   # set false to disable the probe entirely
+interval_secs        = 600    # probe every 10 minutes
+alert_cooldown_secs  = 1800   # min seconds between repeat alerts while broken
+
+# ====================================================================
+# Auto-pool: forward earned tokens to one master wallet
+# Set `enabled = false` if you want each account to keep its tokens.
+# ====================================================================
+[auto_pool]
+enabled            = false
+master_email       = "master@yourdomain.com"
+threshold          = 50          # send when balance >= threshold
+keep_balance       = 5           # keep this much in source account (avoid 0 balance)
+send_jitter_secs   = 30          # randomize send time \u00b1jitter to avoid lockstep
+send_after_n_mints = 0           # 0 = check every mint; >0 = check every N mints
+
+# ====================================================================
+# rpow2 API
+# ====================================================================
+[rpow2]
+api_base   = "https://api.rpow2.com"
+user_agent = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+
+# Optional: rotate UA per account from this list
+user_agent_pool = [
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
+  "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0",
+]
+
+# ====================================================================
+# Dashboard / logging
+# ====================================================================
+[dashboard]
+enabled         = true
+refresh_rate_ms = 250
+# When false, fall back to plain stdout logging.
+
+[logging]
+level         = "info"      # trace | debug | info | warn | error
+file          = "logs/farm.log"
+json          = false
+
+# ====================================================================
+# Notifications: push events ke Telegram (atau channel lain di masa depan)
+# Setup:
+#   1. @BotFather di Telegram \u2192 /newbot \u2192 copy token
+#   2. /start chat ke bot \u2192 buka @userinfobot \u2192 copy chat_id
+#   3. Set bot_token + chat_id di bawah, enabled = true, restart farm
+# ====================================================================
+[notifications.telegram]
+enabled                  = false
+bot_token                = ""
+chat_id                  = ""
+notify_farm_lifecycle    = true   # 🟢/🔴 saat farm start/stop
+notify_account_registered = true  # ✅ tiap akun sukses register
+notify_account_dead      = true   # 💀 tiap akun mati permanen
+notify_per_pool          = true   # 💰 tiap auto-pool transfer
+notify_per_mint          = false  # ⛏️ tiap mint sukses (DEFAULT off, terlalu spam)
+hourly_summary           = true   # 📊 ringkasan per jam
+summary_interval_secs    = 3600   # interval summary (detik); min 60
+# Throttling: Telegram bot API limits ~1 msg/sec/chat sustained; bursts
+# above ~20 in a few seconds trigger 1500-1700s cooldowns. The bot
+# enforces a global token bucket + dedup so the IMAP-failure alert
+# can never get lost in a flood of "Active" notifications.
+min_send_interval_ms     = 1100   # gap antar send (ms). Default 1100.
+dedup_window_secs        = 60     # skip body identik dalam window ini. 0 = off.
+
+# ====================================================================
+# HTTP MONITORING PANEL
+# Web dashboard built-in, opsional. Bind ke localhost lalu reverse-proxy
+# pakai nginx + TLS untuk akses publik di subdomain (mis. monitor.example).
+#
+# Endpoint:
+#   GET /             -> dashboard HTML (auto-refresh tiap 3s)
+#   GET /api/stats    -> JSON aggregate + perf
+#   GET /api/mints    -> JSON last N mints
+#   GET /api/log      -> JSON last N log lines
+#   GET /api/accounts -> JSON daftar akun
+#   GET /api/health   -> {"status":"ok"} untuk uptime check
+#
+# Auth: kalau auth_token diisi, request perlu header
+#   Authorization: Bearer <token>
+# atau ?token=<token> di URL.
+# ====================================================================
+[panel]
+enabled    = false              # set true untuk enable panel
+bind       = "127.0.0.1"        # 127.0.0.1 = lokal saja (rekomendasi); 0.0.0.0 = public
+port       = 7878
+auth_token = ""                 # kosongkan jika di belakang reverse proxy yang sudah auth
+
+# ====================================================================
+# CLOUDFLARE TURNSTILE SOLVER
+# rpow2 May 2026: /auth/request requires `turnstile_token` (Cloudflare
+# Turnstile). VPS IPs trigger the hard "Private Access Token" path so
+# headless solving on the VPS itself fails. Recommended: run
+# `turnstile-solver/solver.py` on a residential / home machine and
+# reverse-tunnel its port 9191 to the VPS:
+#
+#     # On laptop (home IP):
+#     .\turnstile-solver\install-windows.ps1     # one-time
+#     .\turnstile-solver\run-solver.ps1          # keeps Camoufox warm
+#
+#     # In a second terminal:
+#     ssh -R 9191:127.0.0.1:9191 farm@<vps-ip>
+#
+# The endpoint_url below should resolve from the VPS to the laptop
+# solver via that tunnel. Set `enabled = false` to skip Turnstile
+# entirely (only useful if rpow2 ever rolls back the requirement).
+# ====================================================================
+[turnstile]
+enabled            = true
+endpoint_url       = "http://127.0.0.1:9191"
+sitekey            = "0x4AAAAAADLyZ9ztTUV1Pm1F"   # rpow2's Turnstile sitekey
+page_url           = "https://rpow2.com"
+solve_timeout_ms   = 60000        # max wall-clock per solve (50-90 s typical)
+client_timeout_ms  = 90000        # HTTP client timeout (must be ≥ solve_timeout_ms + slack)

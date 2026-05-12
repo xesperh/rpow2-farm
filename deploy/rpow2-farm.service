@@ -1,0 +1,45 @@
+[Unit]
+Description=rpow2-farm \u2014 multi-account rpow2.com miner with auto-registration
+Documentation=https://github.com/local/rpow2-farm
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Edit these to your install path & user. Default uses 'farm' as set up in
+# docs/VPS-HARDENING.md. Change if you used a different username.
+User=farm
+Group=farm
+WorkingDirectory=/home/farm/rpow2-farm
+ExecStart=/home/farm/rpow2-farm/target/release/rpow2-farm --config /home/farm/rpow2-farm/config.toml run --no-dashboard
+
+# Logging \u2014 stdout/stderr go to journald; we ALSO write to logs/farm.log via tracing.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rpow2-farm
+
+# Resource limits.
+LimitNOFILE=65536
+TasksMax=infinity
+
+# Restart policy.
+Restart=on-failure
+RestartSec=10s
+StartLimitInterval=600
+StartLimitBurst=5
+
+# Security hardening (relax if it breaks IMAP TLS or DNS resolution).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/farm/rpow2-farm
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
